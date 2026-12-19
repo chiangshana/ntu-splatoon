@@ -1,0 +1,1117 @@
+/*
+ * demo 頁面的外觀（顏色、排版）
+ * 只是拿來 demo 的，正式的前端會另外做，這裡不用太講究
+ * 想換顏色的話改下面 :root 那幾個就好
+ */
+:root {
+  --bg: #f8fafc;
+  --panel: #ffffff;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --accent: #2563eb;
+  --good: #dcfce7;
+  --warn: #fef3c7;
+  --bad: #fee2e2;
+  --error: #b91c1c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  font-size: 18px;
+}
+
+.me {
+  padding: 2px 10px;
+  border: 2px solid var(--team, var(--border));
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.me:empty {
+  display: none;
+}
+
+.ink {
+  position: relative;
+  width: 180px;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e5e7eb;
+}
+
+.ink[hidden] {
+  display: none;
+}
+
+#ink-fill {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #22d3ee, #6366f1);
+  transition: width 0.2s;
+}
+
+#ink-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--team);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.total {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 上面那條的「第幾局・剩幾分鐘」，最後一分鐘會變紅 */
+.round {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.round:empty {
+  display: none;
+}
+
+.round.ending {
+  background: var(--bad);
+  color: var(--error);
+}
+
+.ghost,
+.item button,
+.popup button {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+}
+
+#map {
+  height: 100%;
+  min-height: 0;
+}
+
+#map.aiming {
+  cursor: crosshair;
+}
+
+/* 噴漆模式：地標、隊友、自己的圖示點下去要噴到底下的建築，不是打開說明 */
+#map.painting .leaflet-marker-icon {
+  pointer-events: none;
+}
+
+#map.painting .landmark {
+  opacity: 0.6;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 16px;
+  overflow-y: auto;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.hint {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #eff6ff;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.abilities {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ability {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ability .key {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ability .name {
+  font-weight: 600;
+}
+
+.ability .meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* 冷卻的時候，「幾墨水・冷卻幾秒」那行換成倒數 */
+.ability .cd {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  color: var(--error);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ability.cooling .meta {
+  visibility: hidden;
+}
+
+.ability.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgb(37 99 235 / 25%);
+}
+
+.ability.cooling {
+  opacity: 0.55;
+}
+
+.items {
+  display: grid;
+  gap: 6px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.log {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.log li {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #f3f4f6;
+}
+
+.log .good {
+  background: var(--good);
+}
+
+.log .warn {
+  background: var(--warn);
+}
+
+.log .error {
+  background: var(--bad);
+}
+
+.gps {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.gps.on {
+  border-color: var(--accent);
+  background: #eff6ff;
+  font-weight: 600;
+}
+
+/* 主持人才看得到的那塊：挑下一局的大魔王、結束這一局 */
+.host-box {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px dashed var(--error);
+  border-radius: 10px;
+}
+
+.host-box h2 {
+  margin: 0;
+}
+
+.next-boss {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+
+.next-boss legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.next-boss-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.next-boss-modes label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.next-boss-picks {
+  display: grid;
+  gap: 6px;
+}
+
+.next-boss-picks[hidden] {
+  display: none;
+}
+
+.next-boss-picks select {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.end-round {
+  padding: 8px 10px;
+  border: 1px dashed var(--error);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--error);
+  cursor: pointer;
+}
+
+.gps[hidden],
+.end-round[hidden],
+section[hidden] {
+  display: none;
+}
+
+.last-round {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.last-round:empty {
+  display: none;
+}
+
+.leaderboard,
+.trades {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.leaderboard li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--team);
+}
+
+.leaderboard .cells {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.trade-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.trade-form input,
+.trade-form select {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.trade-form input,
+.trade-form button {
+  grid-column: 1 / -1;
+}
+
+.trade-form label {
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.trade-form button,
+.trades button {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.trades li {
+  display: grid;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #f3f4f6;
+}
+
+.trades .actions {
+  display: flex;
+  gap: 6px;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(17 24 39 / 45%);
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.card {
+  display: grid;
+  gap: 12px;
+  width: min(380px, 100%);
+  padding: 20px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 25%);
+}
+
+.card h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.card label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.card input,
+.card select {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.card button[type="submit"] {
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.card .error {
+  min-height: 1.2em;
+  color: var(--error);
+}
+
+/* 卡片跟卡片裡的 label 有自己的 display，要另外寫藏起來的樣子，不然 hidden 會沒用 */
+.card[hidden],
+.card [hidden] {
+  display: none;
+}
+
+/* 名字輸入框跟「換一個」按鈕排同一行 */
+.name-row {
+  display: flex;
+  gap: 6px;
+}
+
+.name-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.name-row .ghost {
+  white-space: nowrap;
+}
+
+/* 看起來像連結的按鈕（切換登入方式、先不用） */
+.card .link {
+  justify-self: center;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.card .small {
+  font-size: 12px;
+}
+
+/* 一局結束的時候跳出來的結算卡 */
+.result-teams {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result-teams li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--team);
+  color: #fff;
+  font-weight: 600;
+}
+
+.result-mvp {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.card .close {
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.landmark {
+  font-size: 22px;
+  line-height: 28px;
+  text-align: center;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 50%));
+}
+
+.popup {
+  display: grid;
+  gap: 6px;
+  min-width: 170px;
+}
+
+.popup p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.popup .actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* 地圖上的角色：圓圈裡是動物，外框是隊伍顏色，下面掛名字 */
+.avatar-icon {
+  border: 0;
+  background: none;
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--team);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+}
+
+.avatar.me {
+  border-width: 4px;
+  box-shadow: 0 0 0 3px #fff, 0 2px 8px rgb(0 0 0 / 45%);
+}
+
+.avatar-face {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.avatar-name {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 3px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--team);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* 隊伍標記：隊伍顏色的圓、裡面是 emoji、外面一圈一直擴散的波紋，下面掛「誰：標什麼」 */
+.ping-icon {
+  border: 0;
+  background: none;
+}
+
+.ping {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.ping-ring {
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--team);
+  border-radius: 50%;
+  animation: ping-wave 1.6s ease-out infinite;
+}
+
+@keyframes ping-wave {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.ping-emoji {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--team);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.ping.mine .ping-emoji {
+  border-style: dashed;
+}
+
+.ping-label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--team);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+}
+
+/* 不想看到一直閃的動畫的人（系統有開「減少動態效果」），波紋就不動 */
+@media (prefers-reduced-motion: reduce) {
+  .ping-ring {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+.ping-menu button {
+  text-align: left;
+}
+
+.log li.clickable {
+  cursor: pointer;
+}
+
+.log li.clickable:hover {
+  text-decoration: underline;
+}
+
+/* 「點地圖的時候」走路／噴漆切換 */
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.mode-switch button,
+.bomb {
+  padding: 8px 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode-switch button.on {
+  border-color: var(--accent);
+  background: #eff6ff;
+  box-shadow: 0 0 0 2px rgb(37 99 235 / 25%);
+}
+
+.bomb {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.bomb.on {
+  border-color: #ff6b00;
+  background: #fff7ed;
+  box-shadow: 0 0 0 2px rgb(255 107 0 / 30%);
+}
+
+.bomb.cooling {
+  opacity: 0.55;
+}
+
+#paint-section .note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* 本局大魔王：清單（「點地圖的時候」下面）跟地圖上的牌子 */
+.boss-box {
+  margin-top: 12px;
+}
+
+.boss-box h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.boss-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.boss-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px dashed var(--team);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.boss-item:hover {
+  background: #faf5ff;
+}
+
+.boss-status {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.boss-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+.boss-bar .fill {
+  display: block;
+  height: 100%;
+  background: var(--team);
+  transition: width 0.3s;
+}
+
+/* 地圖上的牌子：Leaflet 的 divIcon 會給一個空的外框，牌子本身置中在建築中心 */
+.boss-marker {
+  width: 0;
+  height: 0;
+  border: 0;
+  background: none;
+}
+
+.boss-tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 3px 9px;
+  border: 3px solid var(--team);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#round-end-bosses {
+  font-weight: 600;
+}
+
+#me-section .ghost {
+  justify-self: start;
+  font-size: 13px;
+}
+
+/* 新手教學：地圖左下角的小卡片 */
+.tutorial {
+  display: grid;
+  gap: 6px;
+  width: 280px;
+  max-width: calc(100vw - 40px);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tutorial[hidden] {
+  display: none;
+}
+
+.tutorial p {
+  margin: 0;
+}
+
+.tutorial-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tutorial-head .link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tutorial-title {
+  font-size: 16px;
+}
+
+.tutorial-how {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #fdf2f8;
+  font-weight: 600;
+}
+
+.tutorial-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.tutorial-dots .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.tutorial-dots .dot.done {
+  background: #22c55e;
+}
+
+.tutorial-dots .dot.now {
+  background: #ff2a85;
+}
+
+.tutorial .ghost {
+  justify-self: end;
+}
+
+/* 卡片上的捷徑按鈕（切到噴漆、拿出水彈、開 GPS） */
+.tutorial-go {
+  padding: 8px 10px;
+  border: 2px solid #ff2a85;
+  border-radius: 8px;
+  background: #fff;
+  color: #be185d;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tutorial-go:hover {
+  background: #fdf2f8;
+}
+
+/* 剛做到一步：卡片閃一下綠色 */
+.tutorial.just-done {
+  animation: tutorial-done 1.2s ease-out;
+}
+
+@keyframes tutorial-done {
+  from {
+    box-shadow: 0 0 0 6px rgb(34 197 94 / 70%), 0 4px 16px rgb(0 0 0 / 25%);
+  }
+  to {
+    box-shadow: 0 0 0 0 rgb(34 197 94 / 0%), 0 4px 16px rgb(0 0 0 / 25%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial.just-done {
+    animation: none;
+  }
+}
+
+/* 右邊「我的角色」 */
+.me-settings {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.me-settings label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.me-settings select {
+  flex: 1;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.me-settings .note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* 右邊「本局任務」「成就」 */
+.missions {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.missions li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.missions .done {
+  color: var(--muted);
+}
+
+.missions .count {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 22px;
+}
+
+.badge {
+  cursor: help;
+}
+
+.badge.locked {
+  filter: grayscale(1);
+  opacity: 0.3;
+}
+
+#progress-section .note {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: 60vh auto;
+  }
+
+  .panel {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  .score {
+    margin-left: 0;
+  }
+
+  /* 手機的地圖比較矮，教學卡片小一點，不要蓋掉太多地圖 */
+  .tutorial {
+    width: 250px;
+    gap: 4px;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .tutorial-title {
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,30 @@
+# Render 的設定檔（Blueprint）：在 Render 按 New → Blueprint、選這個 repo，就會照這裡開好一台後端
+# 開好之後網址是固定的（像 https://ntu-splatoon.onrender.com），誰打開都能玩，不用有人開著電腦
+#
+# 免費方案（plan: free）：15 分鐘沒人用會睡著，下一個人打開要等大約 1 分鐘才醒；上台 demo 前自己先打開一次
+# 想要一直醒著就把 plan 改成 starter（要錢，綁信用卡）
+#
+# 資料庫用 Neon 的免費 PostgreSQL（Render 免費的資料庫 30 天就會被刪掉）
+# 下面 sync: false 的兩個（DATABASE_URL、ADMIN_KEY）是開的時候在 Render 的畫面上填，不要寫在這個檔案裡
+# 步驟寫在 README 的「放到雲端主機」
+services:
+  - type: web
+    name: ntu-splatoon
+    runtime: node
+    plan: free
+    region: singapore # 離台灣最近
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:cloud # 建資料表、放初始資料，再開編譯好的後端
+    healthCheckPath: /health
+    autoDeploy: true # GitHub 上的程式一更新，Render 就自己重新部署
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "26" # 跟開發的電腦同一版
+      - key: DATABASE_URL # Neon 給的連線網址
+        sync: false
+      - key: ADMIN_KEY # 主持人密碼，只用英文字母跟數字（會放在網址的 ?admin= 後面）
+        sync: false
+      - key: JWT_SECRET # 簽登入通行證用的，Render 自己隨機產生
+        generateValue: true

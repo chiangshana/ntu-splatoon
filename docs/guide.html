@@ -1,0 +1,872 @@
+<!doctype html>
+<!--
+  NTU Splatoon 進度與功能說明（NTU-Splatoon-guide.pdf 的原稿）
+  要改內容就改這個檔案，用瀏覽器打開就能看；改完跑 npm run guide，就會印成專案資料夾裡的 NTU-Splatoon-guide.pdf
+  頁碼、紙張大小在下面 <style> 的 @page；圖片在 docs/img/
+-->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<title>NTU Splatoon 進度與功能說明</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 15mm 18mm;
+    @bottom-center {
+      content: "NTU Splatoon 進度與功能說明　" counter(page) " / " counter(pages);
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: 8pt;
+      color: #8b8f96;
+    }
+  }
+  :root {
+    --pink: #ff2a85;
+    --cyan: #00d4ff;
+    --lime: #84cc16;
+    --orange: #ff6b00;
+    --ink: #1f2328;
+    --muted: #59606b;
+    --line: #d8dbe0;
+    --soft: #f4f5f7;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0 auto;
+    max-width: 182mm;
+    color: var(--ink);
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    font-size: 9.6pt;
+    line-height: 1.65;
+  }
+  h1 {
+    break-before: page;
+    margin: 0 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 3px solid var(--pink);
+    font-size: 17pt;
+  }
+  h2 {
+    margin: 18px 0 6px;
+    padding-left: 8px;
+    border-left: 4px solid var(--cyan);
+    font-size: 12pt;
+    break-after: avoid;
+  }
+  h3 { margin: 12px 0 4px; font-size: 10.5pt; break-after: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 20px; }
+  li { margin: 2px 0; }
+  code {
+    padding: 0 3px;
+    border-radius: 3px;
+    background: var(--soft);
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    overflow-wrap: break-word; /* 英文太長才折，不要從字的中間切開 */
+  }
+  pre {
+    margin: 6px 0;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--soft);
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 8pt;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  table {
+    width: 100%;
+    margin: 6px 0 8px;
+    border-collapse: collapse;
+    font-size: 8.6pt;
+    line-height: 1.5;
+  }
+  th, td { padding: 4px 6px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; white-space: nowrap; }
+  tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .nowrap, table.cmd td:first-child { white-space: nowrap; }
+  .note { color: var(--muted); font-size: 8.8pt; break-inside: avoid; }
+  .tip {
+    margin: 8px 0;
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: #fff4f9;
+    border: 1px solid #ffd1e4;
+    break-inside: avoid;
+  }
+  figure { margin: 8px 0 10px; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 6px; }
+  figcaption { margin-top: 3px; color: var(--muted); font-size: 8.4pt; }
+  .side { display: flex; gap: 14px; align-items: flex-start; break-inside: avoid; }
+  .side > div { flex: 1; }
+  .side figure { flex: 0 0 52mm; margin-top: 4px; }
+  .badge { display: inline-block; padding: 0 6px; border-radius: 9px; font-size: 8pt; font-weight: 600; white-space: nowrap; }
+  .done { background: #e7f7d4; color: #3f6212; }
+  .wip { background: #fff1d6; color: #9a5b00; }
+  .todo { background: #ffe3ea; color: #b4123c; }
+  .talk { background: #e3f5fc; color: #0369a1; }
+
+  /* 封面 */
+  .cover { height: 255mm; display: flex; flex-direction: column; }
+  .cover .kicker { margin-top: 26mm; color: var(--muted); font-size: 13pt; letter-spacing: 0.5em; }
+  .cover .title { margin: 4px 0 0; font-size: 40pt; font-weight: 800; letter-spacing: 0.02em; }
+  .cover .subtitle { margin: 0; font-size: 20pt; font-weight: 600; }
+  .cover .teams { display: flex; gap: 6px; margin: 14px 0 6px; }
+  .cover .teams span { width: 34px; height: 10px; border-radius: 5px; }
+  .cover .date { color: var(--muted); font-size: 11pt; }
+  .cover .which { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: var(--soft); font-size: 9.6pt; }
+  .toc { margin-top: 12mm; columns: 2; column-gap: 12mm; font-size: 11pt; line-height: 2; }
+  .toc ol { margin: 0; padding: 0; list-style: none; }
+  .cover .foot { margin-top: auto; color: var(--muted); font-size: 9pt; }
+
+  /* 架構圖 */
+  .arch { margin: 10px 0; font-size: 8.6pt; break-inside: avoid; }
+  .arch .row { display: flex; gap: 8px; }
+  .arch .box { flex: 1; padding: 6px 8px; border: 1.5px solid #9aa1ab; border-radius: 8px; background: #fff; text-align: center; }
+  .arch .box b { display: block; font-size: 9.4pt; }
+  .arch .box.client { border-color: var(--pink); background: #fff4f9; }
+  .arch .box.net { border-style: dashed; color: var(--muted); }
+  .arch .box.server { border-color: var(--cyan); background: #effbff; }
+  .arch .box.db { border-color: var(--lime); background: #f5fbe9; }
+  .arch .arrow { margin: 2px 0; color: var(--muted); text-align: center; }
+  .arch .group { padding: 8px; border: 1.5px solid var(--cyan); border-radius: 10px; }
+  .arch .group > .label { margin-bottom: 6px; font-weight: 600; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ================= 封面 ================= -->
+<section class="cover">
+  <div class="kicker">台大校園塗地遊戲</div>
+  <p class="title">NTU Splatoon</p>
+  <p class="subtitle">進度與功能說明</p>
+  <div class="teams"><span style="background:var(--pink)"></span><span style="background:var(--cyan)"></span><span style="background:var(--lime)"></span><span style="background:var(--orange)"></span></div>
+  <div class="date">2026 年 12 月 19 日更新</div>
+  <div class="which">這份是 3D 版（<code>NTU Splatoon 3D</code> 資料夾，照組內規格書 v1.1 做的）的說明：塗建築的噴漆玩法、本局大魔王、大螢幕這些都在這裡。最早的格子版在另一個資料夾 <code>NTU Splatoon</code>，它的說明是 12/1 那份。</div>
+  <div class="toc">
+    <ol>
+      <li>一、這是什麼、做到哪了</li>
+      <li>二、怎麼開起來</li>
+      <li>三、怎麼玩</li>
+      <li>四、主持人跟大螢幕</li>
+      <li>五、數字在哪裡改</li>
+      <li>六、程式怎麼分</li>
+      <li>七、API 跟即時事件</li>
+      <li>八、資料庫</li>
+      <li>九、測過哪些東西</li>
+      <li>十、每次更新做了什麼</li>
+      <li>十一、還有哪些限制、還沒做的</li>
+      <li>十二、遇到問題的時候</li>
+    </ol>
+  </div>
+  <p class="foot">前五節是給大家看的（怎麼開、怎麼玩、主持人怎麼用、數字在哪裡改），第六節開始比較技術，是給要寫前端或改後端的人看的。更細的東西都在專案裡的 README.md，每次改了什麼記在 CHANGELOG.md。</p>
+</section>
+
+<!-- ================= 一 ================= -->
+<h1>一、這是什麼、做到哪了</h1>
+<p>簡單說，就是把台大校園變成一張大畫布。大家分成 4 隊，拿手機在校園裡用漆彈塗真實的建築：一棟要塗 5 層才算佔領，塗滿越多棟、地上留的水花越多，分數就越高。一局 15 分鐘，時間到分數高的那隊贏，然後地圖清空、開下一局。</p>
+<p>最早的玩法是把校園切成格子、走到哪塗到哪（格子版）。組內 12/01 定了規格書 v1.1，改成塗建築，後端做在 <code>NTU Splatoon 3D</code> 這個資料夾，就是這份說明在講的版本。格子玩法也還在，2D 頁可以切換。</p>
+<p>到 12/19 為止，後端照規格書做完了，又多了免密碼進場、角色跟隊友位置、大螢幕、成就跟任務、縮時回放、隊伍標記、加到手機主畫面、新手教學、本局大魔王。3D 版的畫面（<code>/play/</code>）是前端同學在做的；在它接上這些新功能之前，用 2D 的 demo 頁也能把噴漆的玩法整套玩一遍。</p>
+
+<table>
+  <thead><tr><th>項目</th><th>狀態</th><th>時間</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td>格子版後端：登入、走路塗色、迷霧、高塔、補給、神廟、道具、技能、交易</td><td><span class="badge done">完成</span></td><td class="nowrap">11/06</td><td>技能接上同學找的 LinearAbiltyCastingThreeJS</td></tr>
+    <tr><td>台大真實地圖（OpenStreetMap）</td><td><span class="badge done">完成</span></td><td>11/06</td><td>659 格遊戲範圍，10 個地標都在真的位置</td></tr>
+    <tr><td>2D demo 頁、一鍵開 demo</td><td><span class="badge done">完成</span></td><td>11/06</td><td>不用裝資料庫，點兩下就能玩</td></tr>
+    <tr><td>一局一局玩、主持人結束這一局</td><td><span class="badge done">完成</span></td><td>11/08</td><td>時間到自動結算、清空、開下一局</td></tr>
+    <tr><td>手機版：https 網址跟 QR code</td><td><span class="badge done">完成</span></td><td>11/09</td><td>手機用 4G 也連得到，GPS 能用</td></tr>
+    <tr><td>擋亂試密碼、Windows 安裝檔（exe）</td><td><span class="badge done">完成</span></td><td>11/11</td><td>安裝檔點兩下就好，不用裝 Node.js</td></tr>
+    <tr><td>3D 畫布的後端（規格書 v1.1）</td><td><span class="badge done">完成</span></td><td>12/01</td><td>4 隊螢光色、全校 401 棟建築、5 層塗滿、三種噴法</td></tr>
+    <tr><td>組內預演</td><td><span class="badge done">完成</span></td><td>12/09</td><td>放上雲端主機跑過一次</td></tr>
+    <tr><td>免密碼進場</td><td><span class="badge done">完成</span></td><td>12/18</td><td>取個名字就玩，密碼變成選配</td></tr>
+    <tr><td>角色、隊友位置、大螢幕</td><td><span class="badge done">完成</span></td><td>12/18</td><td>每人一隻動物；投影用的戰況頁，有 QR code</td></tr>
+    <tr><td>成就、本局任務、縮時回放</td><td><span class="badge done">完成</span></td><td>12/18</td><td>13 個成就；每局 3 個任務；一局結束快轉 20 秒重播</td></tr>
+    <tr><td>隊伍標記</td><td><span class="badge done">完成</span></td><td>12/19</td><td>長按地圖叫隊友過來</td></tr>
+    <tr><td>加到手機主畫面</td><td><span class="badge done">完成</span></td><td>12/19</td><td>像 App 一樣有圖示、全螢幕</td></tr>
+    <tr><td>新手教學、2D 頁也能噴漆</td><td><span class="badge done">完成</span></td><td>12/19</td><td>一步一步帶新玩家玩一次</td></tr>
+    <tr><td>本局大魔王、主持人挑大魔王</td><td><span class="badge done">完成</span></td><td>12/19</td><td>要塗 15 層、塗滿 +50 分；主持人在網頁上就能挑</td></tr>
+    <tr><td>3D 版畫面（<code>/play/</code>）接上 12/18 之後的新功能</td><td><span class="badge wip">等前端</span></td><td></td><td>接法都寫在 README 每一節的「給前端的對接」</td></tr>
+    <tr><td>格子版 12/01 的兩個修正搬過來</td><td><span class="badge todo">還沒做</span></td><td></td><td>墨水用完不開視野、正式模式只收手機 GPS</td></tr>
+    <tr><td>在真的 Windows 電腦上試安裝檔</td><td><span class="badge todo">還沒做</span></td><td></td><td>我只有 Mac，要找用 Windows 的同學幫忙試</td></tr>
+    <tr><td>遊戲數字（層數、分數、墨水、冷卻）</td><td><span class="badge talk">要討論</span></td><td></td><td>現在都是我先填的，試玩完再調</td></tr>
+  </tbody>
+</table>
+
+<!-- ================= 二 ================= -->
+<h1>二、怎麼開起來</h1>
+<p>Windows 用安裝檔最簡單，跟裝一般軟體一樣。Mac 用 <code>setup.command</code>，電腦要有 Node.js（22 版以上）。兩種都不用裝資料庫，也不用 Docker。</p>
+
+<h2>Windows：用安裝檔</h2>
+<ol>
+  <li>點兩下 <code>NTU-Splatoon-Setup.exe</code>（大概 80 MB）。不用裝 Node.js、不用解壓縮、不用打指令，裡面都包好了。</li>
+  <li>第一次可能會跳出「Windows 已保護您的電腦」，按「其他資訊」再按「仍要執行」。會跳這個是因為安裝檔沒有買數位簽章（要錢），不是有毒。</li>
+  <li>按「下一步」，裝好之後勾「現在就開 NTU Splatoon」再按完成。</li>
+  <li>之後要玩就點桌面上的「NTU Splatoon」，黑色視窗會問要怎麼開，跟下面的 1、2、3 一樣。</li>
+  <li>第一次開的時候 Windows 可能會問要不要讓 node 連網路，選「允許」，同一個 Wi-Fi 的同學才連得進來。</li>
+</ol>
+<p>裝在自己的使用者資料夾（<code>%LOCALAPPDATA%\Programs\NTU Splatoon</code>），不用管理員權限。開始選單裡有這份說明跟「解除安裝」。拿到新版的安裝檔直接再裝一次就好，舊的遊戲資料會留著，資料庫會自己升級。</p>
+
+<h2>Mac（或是 Windows 不想用安裝檔）：用 setup</h2>
+<ol>
+  <li>把 <code>ntu-splatoon-demo.zip</code> 解壓縮。Windows 要對 zip 按右鍵選「全部解壓縮」，不要直接在 zip 裡面點，不然會說找不到其他檔案。</li>
+  <li>Mac 點兩下 <code>setup.command</code>，Windows 點兩下 <code>setup.bat</code>。</li>
+  <li>還沒裝 Node.js 或版本太舊的話，它會幫你打開下載頁面，裝好再點一次就好。</li>
+  <li>第一次會裝套件，大概 1～3 分鐘。之後再點，套件沒變就直接開，幾秒就好。</li>
+  <li>接著它會問你要怎麼開，輸入數字再按 Enter：</li>
+</ol>
+<table>
+  <thead><tr><th>輸入</th><th>會怎樣</th><th>什麼時候用</th></tr></thead>
+  <tbody>
+    <tr><td>1，或直接按 Enter</td><td>一般 demo</td><td>在電腦上玩，或同一個 Wi-Fi 的同學一起玩</td></tr>
+    <tr><td>2</td><td>手機版，多一個 https 網址跟 QR code</td><td>拿手機在校園裡玩，4G 也可以；要給不在旁邊的同學網址</td></tr>
+    <tr><td>3</td><td>清掉 demo 的資料從頭開始，會再問一次，輸入 y 才會清</td><td>想重來，或改了地標、地圖大小之後</td></tr>
+  </tbody>
+</table>
+<p>開好之後瀏覽器會自己打開（打開的是主持人網址）。要關掉就在終端機按 Ctrl+C，後端、資料庫、通道會一起關掉。</p>
+
+<h2>開好之後會看到的網址</h2>
+<ul>
+  <li><code>http://localhost:3000</code>：這台電腦自己用的。</li>
+  <li><code>http://192.168.x.x:3000</code> 這種：同一個 Wi-Fi 的同學用。學校 Wi-Fi 有時候會擋裝置互連，用手機熱點比較穩。</li>
+  <li>後面多一段 <code>?admin=…</code> 的：主持人網址，有它才看得到「🎤 主持人」那塊（挑下一局的大魔王、結束這一局）。<b>這個不要傳給別人。</b></li>
+  <li>後面是 <code>/screen.html</code> 的：大螢幕，投影用的（第四節）。</li>
+  <li>手機版會多一個 <code>https://….trycloudflare.com</code> 跟 QR code，同學掃了就能玩；也會印 https 的主持人網址跟大螢幕網址。</li>
+</ul>
+
+<h2>手機版要注意的</h2>
+<ul>
+  <li>遊戲是跑在開 demo 的那台電腦上，大家在玩的時候電腦要一直開著、連著網路。可以把筆電放在教室或系館，人拿手機出去走。</li>
+  <li>網址每次開都不一樣，demo 關掉網址就失效了，要重傳新的。加到手機主畫面的圖示也只有那一次能用。</li>
+  <li>拿到網址的人都進得來，所以只傳給要玩的人。</li>
+  <li>第一次用會下載 Cloudflare 官方的 <code>cloudflared</code>（20～50 MB），之後就不用了。</li>
+  <li>學校網路擋掉的話，demo 還是會開著，只是手機不能用 GPS。可以讓筆電改連手機熱點再試。</li>
+  <li>手機開 GPS 的時候，人走到畫面邊邊地圖會自己跟過去；手機有支援的話螢幕也不會自己暗掉（iPhone 要 iOS 16.4 以上）。</li>
+  <li>現在是「教室模式」：點地圖就能噴、不檢查 GPS 跟射程，方便上台 demo。真的去戶外玩之前，把 <code>src/config.ts</code> 的 <code>canvas3d.allowDemoFreePaint</code> 改成 <code>false</code>。</li>
+</ul>
+
+<h2>會用終端機的話</h2>
+<table class="cmd">
+  <thead><tr><th>指令</th><th>做什麼</th></tr></thead>
+  <tbody>
+    <tr><td><code>npm run demo</code></td><td>一般 demo</td></tr>
+    <tr><td><code>npm run demo:online</code></td><td>手機版 demo（https 網址跟 QR code）</td></tr>
+    <tr><td><code>npm run demo -- --reset</code></td><td>清掉 demo 的資料從頭開始</td></tr>
+    <tr><td><code>npm run demo -- --no-open</code></td><td>不要自動開瀏覽器</td></tr>
+    <tr><td><code>./setup.command --online</code></td><td>給 setup 帶參數就不會問，直接照參數開（Windows 是 <code>setup.bat --online</code>）</td></tr>
+    <tr><td><code>PORT=3001 npm run demo</code></td><td>3000 被別的程式用掉的時候換一個 port</td></tr>
+    <tr><td><code>npm run share</code></td><td>打包成 <code>release/ntu-splatoon-demo.zip</code>（要在 Mac 上跑）</td></tr>
+    <tr><td><code>npm run build:win</code></td><td>做 Windows 安裝檔 <code>release/NTU-Splatoon-Setup.exe</code>（要在 Mac 上跑，先 <code>brew install makensis</code>）</td></tr>
+    <tr><td><code>npm run guide</code></td><td>重做這份說明的 PDF（原稿是 <code>docs/guide.html</code>）</td></tr>
+  </tbody>
+</table>
+
+<h2>Mac 第一次可能會被擋</h2>
+<ul>
+  <li>說「無法打開，因為無法驗證開發者」：到「系統設定」的「隱私權與安全性」往下找，按「強制打開」。或是打開終端機，進到這個資料夾跑 <code>bash setup.command</code>。</li>
+  <li>問要不要讓 node 接受連入的連線：選允許，同一個 Wi-Fi 的同學才連得進來。</li>
+</ul>
+
+<!-- ================= 三 ================= -->
+<h1>三、怎麼玩</h1>
+<p>現在有兩種玩法，2D 頁右邊「點地圖的時候」可以切換：</p>
+<ul>
+  <li><b>🎨 噴漆（3D 畫布）</b>：規格書 v1.1 的主要玩法，塗建築。成就、本局任務、新手教學、大魔王都是這個玩法的。</li>
+  <li><b>🚶 走路（格子）</b>：最早的格子玩法，走到哪塗到哪，還有技能、道具、神廟、交易。</li>
+</ul>
+<p>一局結束的時候，這局有人噴過漆就比噴漆的總分；大家都只走格子的話，就比格子數。下面的數字都是現在的設定，每個都可以改（第五節）。</p>
+
+<h2>進場</h2>
+<ul>
+  <li>一進去就幫你想好一個名字（形容詞＋動物，像「匿名的浣熊」「喝珍奶的烏賊」），不喜歡就按「🎲 換一個」或自己打（1～20 個字），按「開始玩」就進去了，不用密碼。</li>
+  <li>隊伍有螢光粉、螢光青、螢光綠、螢光橘 4 隊，也可以選「隨機分派」，會分到現在人最少的那隊。選了就不能換。</li>
+  <li>這台裝置會記住你，下次打開直接進遊戲。想換手機也玩同一個角色，就按上面的「🔒 設密碼」，之後在別的裝置用「我設過密碼，用密碼登入」。</li>
+  <li>沒設密碼的話，清掉瀏覽器資料、換手機、按登出就回不到這個角色了，所以登出前會先問一次。</li>
+  <li>同一個帳號 5 分鐘內密碼錯 5 次，要等 5 分鐘才能再試。</li>
+  <li>想自己跟自己對打：開一個無痕視窗再進來一次（一般的分頁會記得同一個人）。</li>
+</ul>
+
+<h2>噴漆（3D 畫布）</h2>
+<p>整個台大是一張白色畫布，一共 401 棟建築（從 OSM 抓的，243 棟有真正的名字）。點一棟就丟一發漆彈，地上也會留下水花。</p>
+<table>
+  <thead><tr><th>噴法</th><th>墨水</th><th>冷卻</th><th>塗到什麼</th><th>水花分數</th></tr></thead>
+  <tbody>
+    <tr><td>單發</td><td>5</td><td>0.3 秒</td><td>點到的那一棟塗一層</td><td>1</td></tr>
+    <tr><td>💣 超大水彈（2D 頁按鍵盤 B 或按鈕）</td><td>25</td><td>8 秒</td><td>落點周圍 35 公尺內的建築每棟一層</td><td>3</td></tr>
+    <tr><td>走路軌跡（開著 GPS 走路自動噴）</td><td>0</td><td>1.5 秒</td><td>不塗建築，只留水花</td><td>1</td></tr>
+  </tbody>
+</table>
+<p>建築從 1 樓往上塗，5 層塗滿：</p>
+<ul>
+  <li>白的建築：打一發變成你們隊的 1 樓。</li>
+  <li>自己隊的：往上加一層，塗滿就算佔領，這隊加 5 分，而且有 10 秒保護期。</li>
+  <li>別隊的：洗掉一層，洗到 0 就變回白的，下一發就能從 1 樓開始塗。</li>
+</ul>
+<p>下面這幾種情況那棟不會動（地上照樣留水花、墨水照扣），畫面會跟你說為什麼：</p>
+<ul>
+  <li>同一個人連續兩發打同一棟：要找隊友接力，或換一棟打。</li>
+  <li>自己隊已經塗滿了。</li>
+  <li>別隊剛塗滿，還在 10 秒保護期。</li>
+</ul>
+<p>總分＝水花分數＋塗滿的建築每棟 5 分（大魔王是 50 分）。記分板的「佔領幾棟」只算塗滿的。墨水上限 100，每 10 秒自己回 1，完成本局任務補 30。戶外模式（<code>allowDemoFreePaint</code> 是 <code>false</code>）的時候，落點要在自己 45 公尺內、60 秒內要有 GPS 位置，而且真的走路每 10 公尺回 5 墨水。</p>
+
+<h2>本局大魔王</h2>
+<ul>
+  <li>每一局會挑 2 棟有名的大建築當「大魔王」，要塗 15 層才算佔領，塗滿那隊加 50 分。</li>
+  <li>一個人不能連打，15 層一定要找隊友接力，剛好配隊伍標記「🎯 一起打這裡」。別隊也可以來洗，會變成拉鋸戰。</li>
+  <li>隨機挑的時候：OSM 上有真正名字、1500 平方公尺以上的才能當，工地、棚架、溫室、倉庫不算；兩隻至少隔 250 公尺，大家才會分頭打；上一局的大魔王這局不會再出來。</li>
+  <li>主持人也可以自己挑下一局是哪幾棟，或是不要大魔王（第四節）。</li>
+  <li>打倒大魔王的人解鎖成就「👹 打倒大魔王」，大螢幕會跳大字，一局結束的結算也會寫大魔王最後是誰的。</li>
+  <li>2D 頁右邊有「👹 本局大魔王」清單，點名字會切到噴漆、地圖移過去。噴漆的時候大魔王的外框是紫色虛線，上面有牌子寫塗到幾層。</li>
+</ul>
+
+<h2>角色跟隊友位置</h2>
+<ul>
+  <li>每個人有一隻動物當角色（24 種），預設是名字裡那隻，「我的角色」裡可以換。</li>
+  <li>地圖上看得到隊友站在哪（掛著名字的那些動物），要接力塗同一棟的時候比較好找人。</li>
+  <li>只給同隊看；只有人在校園裡才分享；兩分鐘沒動就不顯示；自己可以關掉（「我的角色」的勾勾）。</li>
+</ul>
+
+<h2>隊伍標記</h2>
+<ul>
+  <li>在地圖上長按一個地方（電腦是按右鍵），選一種：📍 來這裡、🎯 一起打這裡、🛡️ 守住這裡、⚠️ 小心，別隊在這。</li>
+  <li>同隊的人地圖上會出現一個一直擴散的圈圈，動態也會講「匿名的浣熊：一起打這裡（總圖書館），離你 240 公尺」。</li>
+  <li>只有同隊看得到，大螢幕也看不到。只能選這 4 種、不能自己打字，不怕有人亂罵人。</li>
+  <li>30 秒後自己不見；每個人同時只有一個，再標一次就換位置；標完要等 3 秒；只能標在校園裡；一局結束全部清掉。</li>
+</ul>
+
+<h2>本局任務跟成就</h2>
+<p>每一局從 6 個任務裡抽 3 個（例如「丟 2 顆超大水彈」「塗到 5 棟不同的建築」「洗掉別隊 3 層漆」），大家拿到的都一樣，進度是自己的，完成一個補 30 墨水。在教室點地圖玩的時候不會抽到要走路的任務。</p>
+<p>成就解鎖了就是永久的，一局結束也不會清掉，一共 13 個：</p>
+<table>
+  <thead><tr><th>成就</th><th>怎麼拿</th><th>成就</th><th>怎麼拿</th></tr></thead>
+  <tbody>
+    <tr><td>🎯 第一發</td><td>噴出第一發漆彈</td><td>💣 一石三鳥</td><td>一顆超大水彈同時塗到 3 棟</td></tr>
+    <tr><td>💯 百發百中</td><td>累計噴 100 發</td><td>⛩️ 神廟獵人</td><td>一局之內找到全部的隱藏神廟</td></tr>
+    <tr><td>👟 散步達人</td><td>累計留下 50 個走路軌跡</td><td>👑 本局 MVP</td><td>拿到一局的 MVP 第一名</td></tr>
+    <tr><td>🏁 最後一塊拼圖</td><td>親手補上塗滿一棟的最後一發</td><td>🏆 勝利的滋味</td><td>那局有噴過漆，而且你們隊贏了</td></tr>
+    <tr><td>🏰 包租公</td><td>累計親手塗滿 10 棟</td><td>🎓 新手畢業</td><td>做完新手教學的每一步</td></tr>
+    <tr><td>🗺️ 校園巡禮</td><td>塗過 10 棟不同的建築</td><td>👹 打倒大魔王</td><td>親手補上本局大魔王的最後一發</td></tr>
+    <tr><td>🧽 洗白白</td><td>把別隊的建築洗回白的</td><td></td><td></td></tr>
+  </tbody>
+</table>
+
+<h2>新手教學</h2>
+<div class="side">
+  <div>
+    <p>第一次玩的人，地圖左下角會有一張小卡片，一步一步帶著把基本玩法做一次。每一步都要真的做到才算，不是按「下一步」就過：</p>
+    <table>
+      <thead><tr><th>步驟</th><th>做什麼算過</th></tr></thead>
+      <tbody>
+        <tr><td>🎯 噴第一發</td><td>噴中一棟建築</td></tr>
+        <tr><td>🔁 換一棟塗</td><td>噴中第二棟不同的建築（順便學到同一棟不能連打）</td></tr>
+        <tr><td>💣 丟超大水彈</td><td>丟一顆超大水彈</td></tr>
+        <tr><td>👟 邊走邊噴</td><td>開著 GPS 走路留下軌跡（只有戶外模式才會教）</td></tr>
+        <tr><td>📍 叫隊友過來</td><td>在地圖上標一個隊伍標記</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>順序不用照著來，哪一步先做到都算。卡片上有捷徑按鈕（🎨 切到噴漆、💣 拿出超大水彈、📍 開 GPS）。</li>
+      <li>全部做完解鎖「🎓 新手畢業」，大螢幕會說「🎓 歡迎新玩家 ○○○！」。</li>
+      <li>不想看按「先不用」；想再看就按「我的角色」裡的「📖 新手教學」，進度都還在。</li>
+    </ul>
+  </div>
+  <figure><img src="img/phone.jpg" alt="手機上的 2D 頁" /><figcaption>手機上的 2D 頁：噴漆模式、新手教學卡片</figcaption></figure>
+</div>
+
+<h2>一局一局玩</h2>
+<p>一局 15 分鐘。時間到，或主持人按「現在結束這一局」的時候，後端會照順序做這些事：</p>
+<ol>
+  <li>記下結果：每隊的分數、佔領幾棟、格子數、誰贏、MVP，還有大魔王最後是誰的。</li>
+  <li>地圖清空：格子變回沒人的、迷霧回來、神廟重新藏起來、補給點冷卻歸零。3D 畫布不用清，下一局本來就是白的。</li>
+  <li>大家墨水補滿、背包清空、還沒回覆的交易取消、隊伍標記清掉。</li>
+  <li>馬上開下一局（順便挑好下一局的大魔王），每個人的畫面都會跳出結算卡；大螢幕先播縮時回放，再跳結算。</li>
+</ol>
+<p>帳號、成就、技能冷卻、最後的位置不會動。後端關掉的時候時間還是照算，重開的時候如果這局已經超過時間，會馬上結算。頁面上面有「第幾局・剩幾分鐘」。</p>
+
+<h2>格子玩法（走路、技能、道具）</h2>
+<p>2D 頁切到「🚶 走路（格子）」就是最早的玩法：校園切成 659 格（一格 40 公尺），走進一格就變成你們隊的，扣 5 墨水；一格被塗之後 60 秒內別隊不能搶回去。</p>
+<ul>
+  <li>戰爭迷霧：一開始看不到別隊塗了哪裡。走路的時候周圍 60 公尺會開視野，整隊一起看得到；佔到高塔所在的格子可以看很遠。在迷霧裡塗色或放技能，別隊不會收到通知。</li>
+  <li>GPS 誤差大於 50 公尺的位置不採用；每秒移動超過 10 公尺當成 GPS 亂跳，這次不塗。放技能、補給的時候，位置要是 60 秒內回報的。</li>
+  <li>記分板是每隊佔了幾格；排行榜是前 10 名，看誰塗的格子現在還在最多。</li>
+  <li>交易：填對方的暱稱，選要給什麼、想要什麼，對方按接受才成交，有一邊不夠就整筆不算。一局結束還沒回覆的會取消。</li>
+</ul>
+<table>
+  <thead><tr><th>地標</th><th>種類</th><th>做什麼</th></tr></thead>
+  <tbody>
+    <tr><td>圖書館高塔、體育館高塔</td><td>高塔</td><td>佔到之後開周圍 300／250 公尺的視野</td></tr>
+    <tr><td>法學院（霖澤館）、工學院（工學院綜合大樓）</td><td>建築</td><td>地圖上會寫名字</td></tr>
+    <tr><td>小福全家便利商店</td><td>補給點</td><td>補 60 墨水，15 分鐘後才能再補</td></tr>
+    <tr><td>第一學生活動中心餐廳</td><td>補給點</td><td>補 100 墨水，30 分鐘後才能再補</td></tr>
+    <tr><td>舊體育館飲水機</td><td>補給點</td><td>補 25 墨水，5 分鐘後才能再補</td></tr>
+    <tr><td>舊化學館地下室、傅鐘底下、舊總圖地下室</td><td>神廟（藏起來的）</td><td>走到 15 公尺內就算找到，分別送護盾、望遠鏡、墨水罐，每人每間每局一次</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>道具</th><th>效果</th></tr></thead>
+  <tbody>
+    <tr><td>護盾</td><td>指定一格自己隊的格子，10 分鐘內不會被塗掉</td></tr>
+    <tr><td>墨水罐</td><td>馬上補 50 墨水，不會超過上限</td></tr>
+    <tr><td>望遠鏡</td><td>看到身邊 150 公尺內所有格子</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>按鍵</th><th>技能</th><th>射程（公尺）</th><th>打到哪裡</th><th>冷卻／墨水</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>冰霜長槍</td><td>20～120</td><td>從腳下拉到終點的一條線，寬約 16</td><td>20 秒／15</td></tr>
+    <tr><td>2</td><td>雷暴長槍</td><td>20～160</td><td>很細的一條線，可以打破護盾</td><td>45 秒／20</td></tr>
+    <tr><td>3</td><td>燼火隕落</td><td>40～200</td><td>只炸終點，半徑 30</td><td>60 秒／25</td></tr>
+    <tr><td>4</td><td>新星光束</td><td>20～200</td><td>很粗的一條線，寬約 40</td><td>120 秒／40</td></tr>
+    <tr><td>5</td><td>電能陷阱</td><td>0～120</td><td>落點半徑 50</td><td>90 秒／30</td></tr>
+    <tr><td>6</td><td>冰川王冠</td><td>0～100</td><td>落點半徑 60，圈裡自己隊的格子加 5 分鐘護盾</td><td>180 秒／30</td></tr>
+  </tbody>
+</table>
+
+<h2>加到手機主畫面</h2>
+<ul>
+  <li>Android（Chrome）：遊戲最上面那條有「📲 加到主畫面」，按下去再按「安裝」。</li>
+  <li>iPhone、iPad：按「📲 加到主畫面」會跳出教學，照著按瀏覽器的「分享」→「加入主畫面」。iPhone 從主畫面打開的時候記不得瀏覽器裡的角色，想留著角色的話先設密碼。</li>
+  <li>一定要 https 的網址手機才肯裝，所以要用手機版（setup 選 2）。手機版網址每次換，圖示只有那一次能用。</li>
+</ul>
+
+<h2>2D demo 頁怎麼操作</h2>
+<ul>
+  <li>噴漆模式：點建築噴一發；按 B 或「💣 超大水彈」拿出水彈，滑鼠旁邊的虛線圈就是範圍，再點一下丟出去；開著 GPS 走路會自動留軌跡。</li>
+  <li>走路模式：第一次點地圖是選出生點，之後點哪裡就一步一步走過去（每步 40 公尺），一路塗色。按 1～6 選技能，移動滑鼠瞄準，點一下放出去；Esc 或右鍵取消。</li>
+  <li>右鍵（手機長按）標隊伍標記。</li>
+  <li>「📍 用 GPS 定位」可以用真的位置玩，只有 https 或 localhost 才能用。</li>
+  <li>右邊（手機是地圖下面）有本局大魔王、我的角色、本局任務、成就、背包、排行榜、交易、動態。</li>
+</ul>
+
+<!-- ================= 四 ================= -->
+<h1>四、主持人跟大螢幕</h1>
+<h2>主持人</h2>
+<p>開 demo 的時候終端機會印一個後面帶 <code>?admin=…</code> 的網址，用它打開的就是主持人。自動打開的瀏覽器就是這個網址；手機版另外有一個 https 的主持人網址。打開之後網址列上的密碼會自己消失（存在那個分頁裡），分享螢幕的時候不會被看到。</p>
+<figure><img src="img/2d-host.jpg" alt="主持人打開的 2D 頁" /><figcaption>主持人打開的 2D 頁：右邊上面是「🎤 主持人」那塊，下面是「👹 本局大魔王」清單</figcaption></figure>
+<ol>
+  <li>「下一局的大魔王」選一個：<b>隨機挑</b>（預設）、<b>我來選</b>（跑出兩個下拉選單，能當大魔王的 59 棟照筆畫排）、<b>不要</b>（下一局沒有大魔王）。</li>
+  <li>按「⏭ 現在結束這一局」，確認視窗會再講一次下一局的大魔王是誰，按確定就結算、換局。不小心連按兩下，第二下會說這局已經結束了，不會連下一局一起結束掉。</li>
+</ol>
+<ul>
+  <li>選「我來選」卻一個都沒選，按結束的時候會叫你先選；兩個選一樣的就只算一隻。</li>
+  <li>demo 的主持人密碼存在 <code>.data/admin-key</code>，第一次開 demo 隨機產生，之後都一樣；清掉 demo 資料（選 3）會換一組新的。自己開發的時候是 <code>.env</code> 的 <code>ADMIN_KEY</code>，沒設就是 <code>dev-admin</code>，正式上線一定要設，不然後端不給開。</li>
+  <li>主持人網址不要傳給別人，拿到的人都能結束這一局。</li>
+  <li>不想要每局固定 15 分鐘的話，把 <code>config.ts</code> 的 <code>roundMinutes</code> 改成 0，就變成不限時間，只能主持人手動結束。</li>
+  <li>用指令也可以（Mac 終端機的寫法，<code>rel_14045849</code> 是總圖；指令可以指定任何一棟，不一定要在選單裡）：</li>
+</ul>
+<pre>curl -X POST http://localhost:3000/admin/round/end -H "X-Admin-Key: 主持人密碼" -H "Content-Type: application/json" -d '{"nextBosses":["rel_14045849"]}'</pre>
+
+<h2>大螢幕（投影用）</h2>
+<figure><img src="img/screen.jpg" alt="大螢幕" /><figcaption>大螢幕（<code>/screen.html</code>）：左邊校園地圖，左下角大魔王跟任務，右邊分數、動態、QR code</figcaption></figure>
+<ul>
+  <li>用終端機印的「大螢幕」網址開（後面是 <code>/screen.html</code>）。左邊是校園地圖，建築照隊伍顏色塗，塗越多層越濃；右邊是各隊分數的長條、即時動態、這局的倒數。</li>
+  <li>地圖左下角是這局的大魔王（誰的、塗到幾層）跟本局任務（幾個人完成了）。有人打倒大魔王的時候，地圖上面會跳出大字。</li>
+  <li>右下角有 QR code，台下的人手機一掃就打開遊戲，取個名字就加入了。不要用 <code>localhost</code> 開大螢幕，不然 QR code 別人掃了連不到（畫面上會提醒）。要 4G 也連得到就用手機版的 https 網址開。</li>
+  <li>一局結束先播縮時回放（整局快轉成 20 秒），播完再蓋一張大大的結算：誰贏、每隊幾分、MVP、大魔王最後是誰的。</li>
+  <li><code>/screen.html?replay=3</code> 可以重播第 3 局（demo 前可以先練習）；<code>/screen.html?join=網址</code> 可以指定 QR code 的網址。</li>
+  <li>大螢幕不用登入，只收得到大家都看得到的東西，看不到任何一隊的隊友位置、隊伍標記、迷霧、交易。</li>
+</ul>
+
+<!-- ================= 五 ================= -->
+<h1>五、數字在哪裡改</h1>
+<p>遊戲的數字幾乎都在 <code>src/config.ts</code>，不用看懂程式也能改：找到那一行、改數字、把 demo 關掉再開就生效。標 [暫定] 的都是我先填的，等試玩完再來調。</p>
+<table>
+  <thead><tr><th>想改什麼</th><th>現在是多少</th><th>去哪裡改</th></tr></thead>
+  <tbody>
+    <tr><td>一局幾分鐘</td><td>15 分鐘（0 就是不限時間）</td><td><code>config.ts</code> 的 <code>game.roundMinutes</code></td></tr>
+    <tr><td>墨水上限、自己回多快</td><td>100；每 10 秒回 1</td><td><code>game.maxInk</code>、<code>game.inkRegen</code></td></tr>
+    <tr><td>三種噴法的墨水、冷卻、水花分數</td><td>看第三節的表</td><td><code>canvas3d.modes</code></td></tr>
+    <tr><td>超大水彈的範圍</td><td>35 公尺</td><td><code>canvas3d.bombRadiusMeters</code></td></tr>
+    <tr><td>塗滿之後的保護期</td><td>10 秒</td><td><code>canvas3d.buildingCooldownSec</code></td></tr>
+    <tr><td>同一個人能不能連打同一棟</td><td>不能</td><td><code>canvas3d.forbidConsecutiveBuildingHit</code></td></tr>
+    <tr><td>教室模式（不檢查 GPS 跟射程）</td><td>開著（<code>true</code>）</td><td><code>canvas3d.allowDemoFreePaint</code></td></tr>
+    <tr><td>戶外模式的射程、走路回墨水</td><td>45 公尺；每 10 公尺回 5</td><td><code>canvas3d.maxShootMeters</code>、<code>walkInkRegenPer10m</code></td></tr>
+    <tr><td>建築的名字、幾層塗滿、塗滿加幾分</td><td>5 層、5 分</td><td><code>src/data/ntu-buildings.json</code>（改完跑 <code>npm test</code>）</td></tr>
+    <tr><td>本局大魔王</td><td>一局 2 隻、15 層、50 分、1500 平方公尺以上、隔 250 公尺</td><td><code>canvas3d.bosses</code>（<code>perRound</code> 填 0 就沒有）</td></tr>
+    <tr><td>哪些建築不能當大魔王</td><td>工地、棚架、溫室、倉庫…</td><td><code>src/domain/bosses.ts</code> 的 <code>NOT_BOSS_TYPES</code></td></tr>
+    <tr><td>本局任務：一局抽幾個、補多少墨水</td><td>3 個、30 墨水</td><td><code>canvas3d.missions</code>；任務清單在 <code>src/domain/missions.ts</code></td></tr>
+    <tr><td>成就清單跟門檻</td><td>13 個</td><td><code>src/domain/achievements.ts</code></td></tr>
+    <tr><td>新手教學的步驟</td><td>5 步</td><td><code>src/domain/tutorial.ts</code></td></tr>
+    <tr><td>隊伍名字、顏色</td><td>螢光粉、螢光青、螢光綠、螢光橘</td><td><code>config.ts</code> 的 <code>teams</code></td></tr>
+    <tr><td>隊友位置</td><td>每秒最多轉一次、2 分鐘沒動就不顯示</td><td><code>game.teammates</code></td></tr>
+    <tr><td>隊伍標記</td><td>30 秒不見、標完等 3 秒、15 公尺內算標那棟</td><td><code>game.pings</code>；種類在 <code>src/domain/pings.ts</code></td></tr>
+    <tr><td>預設名字、角色</td><td>20 個形容詞 × 24 種動物</td><td><code>src/domain/names.ts</code></td></tr>
+    <tr><td>密碼錯幾次要等多久</td><td>5 分鐘內錯 5 次</td><td><code>config.ts</code> 的 <code>loginLimit</code></td></tr>
+    <tr><td>格子玩法：走路塗一格、格子冷卻、開視野、GPS、補給</td><td>5 墨水、60 秒、60 公尺…</td><td><code>config.ts</code> 的 <code>game</code></td></tr>
+    <tr><td>技能、道具、地標</td><td>看第三節的表</td><td><code>src/domain/abilities.ts</code>、<code>catalog.ts</code>、<code>prisma/landmarks.ts</code></td></tr>
+    <tr><td>加到主畫面的圖示、名字</td><td>一灘螢光粉的漆</td><td><code>scripts/make-icons.ts</code>（改完 <code>npm run icons</code>）、<code>src/lib/manifest.ts</code></td></tr>
+  </tbody>
+</table>
+<p>改完要注意：</p>
+<ul>
+  <li>一局幾分鐘、大魔王的設定是從下一局開始算。</li>
+  <li>改了格子大小或地圖範圍，或改了已經有的地標的位置、種類、名字，要清掉 demo 資料重來（setup 選 3）。新加的地標不用，重開就有。</li>
+  <li>改完怪怪的或 demo 開不起來，把終端機的畫面截圖給我。</li>
+</ul>
+<p>後端本身的設定（自己開發或放到雲端的時候用，用 demo 的話不用管）：</p>
+<table>
+  <thead><tr><th>設定</th><th>做什麼</th><th>沒設的話</th></tr></thead>
+  <tbody>
+    <tr><td><code>DATABASE_URL</code></td><td>資料庫在哪裡</td><td>demo 會自己填</td></tr>
+    <tr><td><code>PORT</code></td><td>後端開在哪個 port</td><td>3000（雲端主機通常會自己給）</td></tr>
+    <tr><td><code>JWT_SECRET</code></td><td>簽登入通行證用的密鑰</td><td><code>dev-secret</code>；demo 會隨機產生一組存在 <code>.data/jwt-secret</code></td></tr>
+    <tr><td><code>ADMIN_KEY</code></td><td>主持人密碼</td><td><code>dev-admin</code>；demo 會隨機產生一組存在 <code>.data/admin-key</code></td></tr>
+    <tr><td><code>CORS_ORIGIN</code></td><td>哪些網址的前端可以連進來</td><td><code>*</code>（都可以）</td></tr>
+    <tr><td><code>NODE_ENV=production</code></td><td>正式上線</td><td>設了的話，沒設 <code>JWT_SECRET</code> 跟 <code>ADMIN_KEY</code> 後端就不給開</td></tr>
+  </tbody>
+</table>
+
+<!-- ================= 六 ================= -->
+<h1>六、程式怎麼分</h1>
+<p>這節開始比較技術。後端大概分三層：<code>routes/</code> 跟 <code>realtime/</code> 負責收請求，<code>services/</code> 真正做事、讀寫資料庫，<code>domain/</code> 只做計算。要通知玩家的事情一律丟進 <code>events.ts</code>，再由 <code>socket.ts</code> 送出去，所以不管是從 API 還是 Socket.IO 進來的，通知都走同一條路。</p>
+
+<div class="arch">
+  <div class="row">
+    <div class="box client"><b>3D 版（/play/）</b>前端同學做的正式畫面</div>
+    <div class="box client"><b>2D demo 頁</b>Leaflet 地圖，噴漆跟格子都能玩</div>
+    <div class="box client"><b>大螢幕</b>/screen.html，觀戰連線</div>
+  </div>
+  <div class="arrow">▼ ▲</div>
+  <div class="row"><div class="box net">Cloudflare 通道（手機版才有，https）；同一個 Wi-Fi 或雲端主機就直接連</div></div>
+  <div class="arrow">▼ ▲</div>
+  <div class="group">
+    <div class="label">後端（Node.js）：API（HTTP）＋ Socket.IO（兩個方向都有）</div>
+    <div class="row">
+      <div class="box server"><b>routes/（API）</b>收請求、用 schemas.ts 檢查格式</div>
+      <div class="box server"><b>realtime/socket.ts（即時連線）</b>收位置、噴漆、技能、標記；把通知送到對的人</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="row">
+      <div class="box server" style="flex:2"><b>services/（真正做事的地方）</b>先上鎖，再判斷規則、讀寫資料庫；一局的計時也在這</div>
+      <div class="box server"><b>events.ts</b>要通知誰什麼事，交給 socket.ts 推出去</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="row">
+      <div class="box server"><b>domain/（純計算）</b>格子換算、噴漆規則、成就、任務、大魔王怎麼挑</div>
+      <div class="box db"><b>Prisma → PostgreSQL</b>18 張表；demo 用內建的資料庫</div>
+    </div>
+  </div>
+</div>
+
+<h2>用到的東西</h2>
+<table>
+  <thead><tr><th>東西</th><th>版本</th><th>拿來做什麼</th></tr></thead>
+  <tbody>
+    <tr><td>Node.js</td><td>22 以上</td><td>跑後端</td></tr>
+    <tr><td>TypeScript</td><td>7</td><td>寫程式，有型別檢查</td></tr>
+    <tr><td>Express</td><td>5.3</td><td>API</td></tr>
+    <tr><td>Socket.IO</td><td>4.8</td><td>即時連線（噴漆、隊友位置、標記、成就、一局結束）</td></tr>
+    <tr><td>PostgreSQL</td><td>17</td><td>資料庫</td></tr>
+    <tr><td>Prisma</td><td>6.19（先不升 7）</td><td>讀寫資料庫</td></tr>
+    <tr><td>embedded-postgres</td><td>17.10</td><td>demo 用的內建資料庫，不用裝 Docker</td></tr>
+    <tr><td>zod</td><td>4.6</td><td>檢查前端送來的資料格式</td></tr>
+    <tr><td>jsonwebtoken</td><td>9</td><td>登入通行證（JWT）</td></tr>
+    <tr><td>Leaflet</td><td>1.9</td><td>2D demo 頁跟大螢幕的地圖</td></tr>
+    <tr><td>qrcode-terminal</td><td>0.12</td><td>終端機跟大螢幕的 QR code</td></tr>
+    <tr><td>cloudflared</td><td>2026.10.7</td><td>手機版的 https 通道，第一次用會自動下載</td></tr>
+    <tr><td>vitest</td><td>4.1</td><td>單元測試</td></tr>
+  </tbody>
+</table>
+<p class="note">Prisma 先不升 7 是因為我們現在直接 <code>new PrismaClient()</code>，Prisma 7 一定要另外裝 driver adapter，寫法不一樣，之後要升再一起改。<code>npm audit</code> 說的 3 個 high 是 Prisma CLI 裡的 deepmerge-ts，只有跑 prisma 指令的時候用得到，後端跑起來不會用到。</p>
+
+<h2>每個檔案在幹嘛</h2>
+<table>
+  <thead><tr><th>檔案</th><th>做什麼</th></tr></thead>
+  <tbody>
+    <tr><td><code>src/server.ts</code>、<code>src/app.ts</code></td><td>後端從這裡開始跑；哪個網址交給哪個檔案、哪些要登入、哪些要主持人</td></tr>
+    <tr><td><code>src/config.ts</code></td><td>所有設定跟遊戲數字</td></tr>
+    <tr><td><code>src/schemas.ts</code></td><td>前端送來的資料應該長怎樣（zod），對 API 格式看這個最快</td></tr>
+    <tr><td><code>src/events.ts</code>、<code>src/realtime/socket.ts</code></td><td>要通知誰什麼事；Socket.IO 的登入、收事件、送到對的房間、大螢幕的觀戰連線</td></tr>
+    <tr><td><code>src/buildings.ts</code>、<code>src/data/ntu-buildings.json</code></td><td>全校建築（OSM 抓的）；開機時換成公尺座標，判斷一發打到哪幾棟</td></tr>
+    <tr><td><code>src/campus.ts</code>、<code>src/data/ntu-campus.json</code></td><td>台大校總區的邊界；哪些格子是遊戲範圍</td></tr>
+    <tr><td><code>src/routes/*.routes.ts</code></td><td>10 個檔案，一個管一組 API</td></tr>
+    <tr><td><code>services/paint.service.ts</code></td><td>噴漆：射程、墨水、冷卻、水花、一棟一棟照規則塗、算分數、記建築紀錄</td></tr>
+    <tr><td><code>services/round.service.ts</code></td><td>一局的計時、結算、清空、開下一局、回合鎖</td></tr>
+    <tr><td><code>services/boss.service.ts</code></td><td>本局大魔王：開局的時候挑、主持人的選單、結算的時候誰打倒了</td></tr>
+    <tr><td><code>services/progress.service.ts</code></td><td>成就、本局任務、新手教學：什麼時候檢查、解鎖之後通知、發獎勵</td></tr>
+    <tr><td><code>services/replay.service.ts</code></td><td>縮時回放：拿一局的水花跟建築紀錄</td></tr>
+    <tr><td><code>services/player.service.ts</code></td><td>登入、免密碼進場、設密碼、隨機分派、擋亂試密碼、鎖玩家</td></tr>
+    <tr><td><code>services/teammate.service.ts</code>、<code>ping.service.ts</code></td><td>隊友位置（只給同隊、只在校園裡）；隊伍標記（帶上館名、通知同隊）</td></tr>
+    <tr><td><code>services/location.service.ts</code>、<code>territory.service.ts</code></td><td>格子玩法：收到位置之後的流程；塗色、護盾、開視野、記分板、排行榜</td></tr>
+    <tr><td><code>services/ability</code>、<code>landmark</code>、<code>inventory</code>、<code>trade</code></td><td>格子玩法的技能、地標（補給、神廟）、背包、交易</td></tr>
+    <tr><td><code>src/domain/</code></td><td>純計算：<code>paint.ts</code>（噴漆規則）、<code>bosses.ts</code>、<code>achievements.ts</code>、<code>missions.ts</code>、<code>tutorial.ts</code>、<code>pings.ts</code>、<code>replay.ts</code>、<code>names.ts</code>、<code>geo.ts</code>、<code>polygon.ts</code>…</td></tr>
+    <tr><td><code>src/lib/</code></td><td>錯誤格式、密碼打亂（scrypt）、通行證（JWT）、QR code、加到主畫面的說明書</td></tr>
+    <tr><td><code>prisma/</code></td><td>資料表長怎樣（<code>schema.prisma</code>）、怎麼一步一步改過來的（<code>migrations/</code>，9 個）、初始資料（<code>seed.ts</code>、<code>landmarks.ts</code>）</td></tr>
+    <tr><td><code>public/</code></td><td>2D demo 頁（<code>index.html</code>、<code>demo.js</code>）、大螢幕（<code>screen.*</code>）、加到主畫面（<code>pwa.js</code>、<code>sw.js</code>、<code>icons/</code>）；3D 版放 <code>public/play/</code></td></tr>
+    <tr><td><code>scripts/</code></td><td>一鍵 demo（<code>demo.ts</code>）、手機版通道（<code>tunnel.ts</code>）、打包（<code>share.ts</code>、<code>build-windows.ts</code>）、這份說明（<code>guide-pdf.ts</code>）、抓 OSM 資料、端到端跟壓力測試</td></tr>
+    <tr><td><code>docs/guide.html</code></td><td>這份說明的原稿</td></tr>
+  </tbody>
+</table>
+
+<h2>噴一發之後會發生什麼</h2>
+<p>這是 3D 畫布最主要的流程，寫在 <code>paint.service.ts</code>：</p>
+<ol>
+  <li>落點要在校園裡；有說打到哪棟的話，那棟要存在、落點也要在它 60 公尺內。</li>
+  <li>先鎖住自己這個玩家（同一個人連按才不會扣兩次墨水），戶外模式再檢查射程。</li>
+  <li>檢查墨水、冷卻。</li>
+  <li>地上留一個水花。</li>
+  <li>打到的建築照 id 順序鎖住，一棟一棟照規則塗（大魔王照這局存的層數），被擋下來的記原因。每一下都記一筆建築紀錄（回放、成就、任務用）。</li>
+  <li>扣墨水、算分數。</li>
+  <li>檢查成就、本局任務、新手教學（完成任務會補墨水）。</li>
+  <li>全部成功才通知大家：<code>canvas:painted</code> 給所有人（包括大螢幕），被擋下來的只回給噴的人。</li>
+</ol>
+<p>第 2 到 7 步包在同一個 transaction 裡，中間失敗就全部不算。</p>
+
+<h2>很多人同時在動的時候</h2>
+<ul>
+  <li>每個會改資料的動作，一開始先鎖住自己這個玩家；建築、格子都照 id 的順序鎖，大家上鎖的順序一樣，才不會互相等對方卡死。</li>
+  <li>鎖用的是 <code>FOR NO KEY UPDATE</code>，不是 <code>FOR UPDATE</code>，因為後者會擋到資料庫檢查外鍵，壓力測試真的抓到過卡死。</li>
+  <li>回合鎖（PostgreSQL 的 advisory lock）：平常每個動作拿共用的，結算的時候拿獨佔的，這樣清到一半不會又被塗上去。</li>
+  <li>很多人同時打同一棟的時候，建築紀錄照真的塗上去的順序編號，回放才會跟畫布一模一樣。</li>
+  <li>改到上鎖或寫入順序的話，記得再跑一次 <code>scripts/stress.ts</code>。</li>
+</ul>
+
+<h2>demo、手機版、雲端主機</h2>
+<ul>
+  <li><code>scripts/demo.ts</code> 依序做：檢查 port、開內建的 PostgreSQL（port 54329，資料在 <code>.data/</code>）、建資料表（新的欄位會自己補上）、放初始資料、開後端，最後印網址、開瀏覽器。用「複製新檔案到 app 資料夾」更新的人，開機時會自己重新產生 Prisma 的程式。</li>
+  <li>手機版多做幾件事：下載固定版本的 cloudflared、開臨時通道（走 HTTP/2，不走比較容易被擋的 QUIC）、確認真的連得到，才把網址跟 QR code 印出來。</li>
+  <li>放到雲端主機：建置用 <code>npm ci --include=dev &amp;&amp; npm run build</code>，開機用 <code>npm run start:cloud</code>，健康檢查看 <code>/health</code>。環境變數要設 <code>DATABASE_URL</code>、<code>JWT_SECRET</code>、<code>ADMIN_KEY</code>、<code>NODE_ENV=production</code>。</li>
+  <li>雲端主機只能開 1 台：一局的計時、即時連線、擋亂試密碼、隊伍標記都記在那一台的記憶體裡，開兩台的話大家會看到不一樣的東西。前端的 <code>/play/</code> 放進 <code>public/</code> 一起上去，就不用處理跨網域。</li>
+</ul>
+
+<!-- ================= 七 ================= -->
+<h1>七、API 跟即時事件</h1>
+<p>一共 42 個 API；即時事件前端會送 5 種、後端會送 15 種。「要登入」那欄是「要」的，都要在 header 帶 <code>Authorization: Bearer &lt;token&gt;</code>。送進來的格式寫在 <code>src/schemas.ts</code>，每個欄位更細的說明在 README。</p>
+<h2>API</h2>
+<table>
+  <thead><tr><th>方法</th><th>路徑</th><th>要登入</th><th>做什麼</th></tr></thead>
+  <tbody>
+    <tr><td>GET</td><td><code>/health</code></td><td>不用</td><td>後端有沒有活著</td></tr>
+    <tr><td>GET</td><td><code>/auth/name</code></td><td>不用</td><td>名字畫面的預設名字（現在沒人用的），再叫一次就換一個</td></tr>
+    <tr><td>POST</td><td><code>/auth/guest</code></td><td>不用</td><td>免密碼進場 <code>{ nickname?, teamId? }</code>，回 <code>{ token, player, created }</code></td></tr>
+    <tr><td>POST</td><td><code>/auth/login</code></td><td>不用</td><td>用名字＋密碼登入；沒用過的名字就註冊（要帶 <code>teamId</code>，<code>"random"</code> 是隨機分派）</td></tr>
+    <tr><td>GET</td><td><code>/map/grid</code></td><td>不用</td><td>地圖大小、隊伍（<code>joinable</code> 是能不能加入）、地圖出處</td></tr>
+    <tr><td>GET</td><td><code>/map/boundary</code></td><td>不用</td><td>校園邊界（GeoJSON）</td></tr>
+    <tr><td>GET</td><td><code>/map/score</code></td><td>不用</td><td>格子玩法：每隊幾格</td></tr>
+    <tr><td>GET</td><td><code>/map/leaderboard</code></td><td>不用</td><td>格子玩法：排行榜前 10 名</td></tr>
+    <tr><td>GET</td><td><code>/map/buildings</code></td><td>不用</td><td>全校建築的 GeoJSON（瀏覽器記一小時）</td></tr>
+    <tr><td>GET</td><td><code>/map/canvas</code></td><td>不用</td><td>這一局有漆的建築、最新的 600 個水花、各隊分數、這局的大魔王、前端要用的規則</td></tr>
+    <tr><td>GET</td><td><code>/map/boss-candidates</code></td><td>不用</td><td>能當大魔王的建築（主持人選單用）</td></tr>
+    <tr><td>GET</td><td><code>/rounds</code></td><td>不用</td><td>現在這局（含大魔王）、最近 5 局的結果、伺服器時間</td></tr>
+    <tr><td>GET</td><td><code>/rounds/:id/replay</code></td><td>不用</td><td>第幾局的縮時回放（水花跟建築紀錄）</td></tr>
+    <tr><td>GET</td><td><code>/achievements</code>、<code>/missions</code></td><td>不用</td><td>所有成就；這一局的任務跟幾個人完成了</td></tr>
+    <tr><td>GET</td><td><code>/avatars</code>、<code>/items</code></td><td>不用</td><td>可以選的角色；所有道具</td></tr>
+    <tr><td>GET</td><td><code>/qr.svg?text=網址</code></td><td>不用</td><td>網址變成 QR code 的圖（大螢幕用）</td></tr>
+    <tr><td>GET</td><td><code>/manifest.webmanifest</code></td><td>不用</td><td>加到手機主畫面的說明書</td></tr>
+    <tr><td>POST</td><td><code>/paint/shoot</code></td><td>要</td><td>噴一發 <code>{ lat, lng, mode, buildingId? }</code>，Socket.IO 斷線的時候用</td></tr>
+    <tr><td>GET</td><td><code>/players/me</code></td><td>要</td><td>自己的資料（隊伍、墨水、有沒有設密碼、角色、有沒有分享位置）</td></tr>
+    <tr><td>PATCH</td><td><code>/players/me</code></td><td>要</td><td>改設定 <code>{ avatar?, sharePosition?, tutorialHidden? }</code></td></tr>
+    <tr><td>GET</td><td><code>/players/me/progress</code></td><td>要</td><td>自己的成就、這局任務的進度、新手教學</td></tr>
+    <tr><td>POST</td><td><code>/players/me/password</code></td><td>要</td><td>設密碼（改密碼要帶 <code>oldPassword</code>）</td></tr>
+    <tr><td>POST</td><td><code>/players/me/location</code></td><td>要</td><td>回報位置，Socket.IO 斷線的時候用</td></tr>
+    <tr><td>GET</td><td><code>/players/team</code></td><td>要</td><td>現在線上的隊友在哪</td></tr>
+    <tr><td>GET／POST</td><td><code>/players/team/pings</code></td><td>要</td><td>自己這隊的標記跟可以選的種類；標一個地方</td></tr>
+    <tr><td>DELETE</td><td><code>/players/team/pings/mine</code></td><td>要</td><td>收回自己的標記</td></tr>
+    <tr><td>GET</td><td><code>/map/cells</code>、<code>/map/landmarks</code></td><td>要</td><td>格子玩法：所有格子（看不到的 <code>visible: false</code>）；地標（神廟只給找到的）</td></tr>
+    <tr><td>POST</td><td><code>/landmarks/:id/supply</code></td><td>要</td><td>在補給點補墨水</td></tr>
+    <tr><td>GET／POST</td><td><code>/inventory</code>、<code>/inventory/:code/use</code></td><td>要</td><td>看背包；用道具（護盾要帶 <code>{ cellId }</code>）</td></tr>
+    <tr><td>GET／POST</td><td><code>/abilities</code>、<code>/abilities/:id/cast</code></td><td>要</td><td>技能表跟每招什麼時候能再放；放技能</td></tr>
+    <tr><td>GET／POST</td><td><code>/trades</code>、<code>/trades/:id/accept|reject|cancel</code></td><td>要</td><td>交易：看、發起、接受、拒絕、取消</td></tr>
+    <tr><td>POST</td><td><code>/admin/round/end</code></td><td>主持人密碼</td><td>header 帶 <code>X-Admin-Key</code>；可以帶 <code>{ roundId, nextBosses }</code>，回 <code>{ round, next }</code></td></tr>
+  </tbody>
+</table>
+
+<h2>Socket.IO 事件</h2>
+<p>連線的時候帶 token：<code>io(後端網址, { auth: { token } })</code>；大螢幕改帶 <code>{ spectator: true }</code>，只收得到送給所有人的事件。前端送事件的時候可以帶 callback，會收到 <code>{ ok: true, data }</code> 或 <code>{ ok: false, error }</code>。</p>
+<table>
+  <thead><tr><th>誰送給誰</th><th>事件</th><th>內容</th></tr></thead>
+  <tbody>
+    <tr><td>前端 → 後端</td><td><code>paint:shoot</code></td><td>噴一發 <code>{ lat, lng, mode, buildingId? }</code>，回墨水、水花、塗到的建築、分數、這發解鎖的成就、完成的任務、做到的教學步驟</td></tr>
+    <tr><td>前端 → 後端</td><td><code>location:update</code></td><td><code>{ lat, lng, accuracy, claimGrid? }</code>，3D 頁要帶 <code>claimGrid: false</code></td></tr>
+    <tr><td>前端 → 後端</td><td><code>ping:send</code>、<code>ping:clear</code></td><td>標一個地方 <code>{ lat, lng, kind, buildingId? }</code>；收回自己的</td></tr>
+    <tr><td>前端 → 後端</td><td><code>ability:cast</code></td><td>格子玩法放技能 <code>{ ability, direction, distance }</code></td></tr>
+    <tr><td>後端 → 所有人</td><td><code>canvas:painted</code></td><td>有人噴了一發：誰、水花、塗到的建築、最新分數</td></tr>
+    <tr><td>後端 → 所有人</td><td><code>round:ended</code></td><td><code>{ round, next }</code>：結算結果（分數、誰贏、MVP、大魔王）跟新的一局</td></tr>
+    <tr><td>後端 → 所有人</td><td><code>achievement:unlocked</code>、<code>mission:completed</code></td><td>有人解鎖成就；有人完成這局的任務</td></tr>
+    <tr><td>後端 → 自己</td><td><code>tutorial:updated</code></td><td>新手教學做到一步</td></tr>
+    <tr><td>後端 → 同一隊</td><td><code>teammate:moved</code>、<code>teammate:hidden</code></td><td>隊友移動了；隊友關掉分享了</td></tr>
+    <tr><td>後端 → 同一隊</td><td><code>ping:placed</code>、<code>ping:removed</code></td><td>有人標了；有人收回標記（時間到不會送，前端照 <code>expiresAt</code> 拿掉）</td></tr>
+    <tr><td>後端 → 同一隊</td><td><code>cells:updated</code>、<code>cells:revealed</code></td><td>格子玩法：看得到的格子變色了；剛開視野的格子</td></tr>
+    <tr><td>後端 → 看得到的隊伍</td><td><code>ability:cast</code></td><td>格子玩法：有人放技能，拿來播特效</td></tr>
+    <tr><td>後端 → 找到的人</td><td><code>shrine:found</code></td><td>找到神廟、拿到道具</td></tr>
+    <tr><td>後端 → 交易的人</td><td><code>trade:incoming</code>、<code>trade:updated</code></td><td>有人找你交易；交易的狀態變了</td></tr>
+  </tbody>
+</table>
+
+<h2>出錯的時候</h2>
+<p>一律回 <code>{ error: { code, message, details? } }</code>，<code>message</code> 是給人看的中文。</p>
+<table>
+  <thead><tr><th>狀態碼</th><th>code</th></tr></thead>
+  <tbody>
+    <tr><td>400</td><td><code>BAD_REQUEST</code>（<code>details</code> 會寫是哪個欄位）、<code>TEAM_REQUIRED</code>、<code>TEAM_NOT_FOUND</code>、<code>OLD_PASSWORD_REQUIRED</code>、<code>TOO_CLOSE</code>、<code>BAD_DIRECTION</code>、<code>UNKNOWN_BUILDING</code>（沒有這棟）、<code>NOT_ON_BUILDING</code>（點的地方離那棟太遠）</td></tr>
+    <tr><td>401</td><td><code>UNAUTHORIZED</code>、<code>WRONG_PASSWORD</code>、<code>NOT_ADMIN</code></td></tr>
+    <tr><td>404</td><td><code>NOT_FOUND</code></td></tr>
+    <tr><td>409</td><td><code>COOLDOWN</code>（<code>details.readyAt</code>）、<code>NOT_ENOUGH_INK</code>、<code>LOCATION_STALE</code>、<code>OUTSIDE_CAMPUS</code>、<code>TOO_FAR</code>、<code>INK_FULL</code>、<code>NOT_ENOUGH_ITEMS</code>、<code>NICKNAME_TAKEN</code>、<code>TRADE_CLOSED</code>、<code>ROUND_CLOSED</code></td></tr>
+    <tr><td>429</td><td><code>TOO_MANY_ATTEMPTS</code>（密碼錯太多次，<code>details.retryAt</code> 是幾點可以再試）</td></tr>
+    <tr><td>500</td><td><code>INTERNAL</code>：這就是後端有 bug，截圖給我</td></tr>
+  </tbody>
+</table>
+<p>噴漆被擋下來不算出錯：回覆的 <code>blockedBuildings</code> 會寫是哪棟、為什麼（<code>CONSECUTIVE_HIT</code> 連打、<code>ALREADY_FULL</code> 已經塗滿、<code>BUILDING_COOLDOWN</code> 保護期、<code>SHIELDED</code> 護盾），跟一句中文提示。</p>
+
+<h2>3D 版（/play/）要接的地方</h2>
+<p>規格書的部分（噴漆、畫布、分數）已經接好了。12/18 之後加的功能，README 每一節最後都有一段「給前端（/play/）的對接」，2D 頁也都照著做好了可以參考：</p>
+<ul>
+  <li>進場畫面改成「取個名字就玩」（<code>/auth/name</code>、<code>/auth/guest</code>），通行證存在 <code>localStorage</code>，收到 401 才丟掉。</li>
+  <li>送位置帶 <code>claimGrid: false</code>，不然會順便塗 2D 的格子、被扣墨水。</li>
+  <li>角色跟隊友位置、隊伍標記（長按跳選單）、成就跟任務的通知、新手教學卡片、大魔王的標示、結算畫面要不要放回放、加到主畫面（<code>&lt;head&gt;</code> 加幾行）。</li>
+  <li>名字都是玩家自己打的，畫在畫面上的時候當成文字放，不要直接塞進 HTML。</li>
+</ul>
+
+<!-- ================= 八 ================= -->
+<h1>八、資料庫</h1>
+<p>一共 18 張表：4 張是一開始 seed 就建好的，另外 14 張是玩的時候才會有資料。表的樣子寫在 <code>prisma/schema.prisma</code>。3D 畫布的東西都記在那一局底下，一局結束不會刪，所以以前的局都能重播。</p>
+<table>
+  <thead><tr><th>表</th><th>什麼時候有資料</th><th>存什麼</th><th>一局結束會怎樣</th></tr></thead>
+  <tbody>
+    <tr><td><code>Team</code></td><td>seed</td><td>隊伍名字跟顏色（4 隊螢光色；以前的紅隊、藍隊留著給舊帳號）</td><td>不動</td></tr>
+    <tr><td><code>GridCell</code></td><td>seed</td><td>格子玩法的 659 格：位置、哪一隊的、誰塗的、護盾到什麼時候</td><td>變回沒人的</td></tr>
+    <tr><td><code>ItemDefinition</code></td><td>seed</td><td>道具：名字、效果、能不能交易</td><td>不動</td></tr>
+    <tr><td><code>Landmark</code></td><td>seed</td><td>地標：種類、位置、高塔視野、補給種類、神廟送什麼</td><td>不動</td></tr>
+    <tr><td><code>Player</code></td><td>進場</td><td>名字、密碼（打亂過的，沒設是空的）、隊伍、墨水、最後的位置、角色、要不要分享位置、教學收起來沒</td><td>墨水補滿，其他不動</td></tr>
+    <tr><td><code>Round</code></td><td>後端開起來</td><td>每一局的開始、結束時間、結算結果、這局的大魔王</td><td>寫上結果，再開新的一局</td></tr>
+    <tr><td><code>BuildingState</code></td><td>噴漆</td><td>每一局每棟建築塗到第幾層、是哪隊的、幾層塗滿</td><td>留著（下一局是新的）</td></tr>
+    <tr><td><code>InkSplatter</code></td><td>噴漆</td><td>地上的每一個水花</td><td>留著</td></tr>
+    <tr><td><code>BuildingHit</code></td><td>噴漆</td><td>建築每被打中一下記一筆（塗還是洗、打完變怎樣），回放、成就、任務都靠這個</td><td>留著</td></tr>
+    <tr><td><code>PlayerAchievement</code></td><td>解鎖成就</td><td>誰解鎖了哪個成就、什麼時候</td><td>留著</td></tr>
+    <tr><td><code>MissionDone</code></td><td>完成任務</td><td>誰在第幾局完成了哪個任務</td><td>留著</td></tr>
+    <tr><td><code>TutorialStep</code></td><td>新手教學</td><td>誰做到了哪一步、什麼時候</td><td>留著</td></tr>
+    <tr><td><code>ClaimEvent</code></td><td>格子塗色</td><td>每次佔領記一筆，排行榜用</td><td>留著</td></tr>
+    <tr><td><code>AbilityCast</code></td><td>放技能</td><td>每次放技能記一筆，算冷卻用</td><td>留著</td></tr>
+    <tr><td><code>RevealedCell</code></td><td>開視野</td><td>每一隊看得到哪些格子</td><td>清空（迷霧回來）</td></tr>
+    <tr><td><code>LandmarkVisit</code></td><td>去地標</td><td>補給的冷卻、神廟一人一次</td><td>清空</td></tr>
+    <tr><td><code>InventoryItem</code></td><td>拿到道具</td><td>每個人每種道具有幾個</td><td>清空</td></tr>
+    <tr><td><code>Trade</code></td><td>交易</td><td>誰給誰、內容、狀態</td><td>還在等回覆的改成取消</td></tr>
+  </tbody>
+</table>
+<p>9 個 migration（資料表一步一步怎麼改過來的）：<code>init</code>（11/05）、<code>ink_regen</code>（11/06）、<code>rounds</code>（11/08）、<code>canvas3d</code>（12/01）、<code>guest_login</code>、<code>avatar_teammates</code>、<code>hits_achievements_missions</code>（12/18）、<code>tutorial</code>、<code>bosses</code>（12/19）。demo 重開、雲端開機跑 <code>start:cloud</code> 的時候都會自動套用，舊的資料會留著；格子版的舊資料庫也能直接升級。</p>
+<p>隊伍標記、密碼錯幾次只放在後端的記憶體裡，不存資料庫。demo 的資料庫在 <code>.data/postgres</code>，跟 <code>.env</code> 的 <code>DATABASE_URL</code> 沒有關係。</p>
+
+<!-- ================= 九 ================= -->
+<h1>九、測過哪些東西</h1>
+<p>12/19 全部重跑了一次：單元測試 174 個、端到端 260 個檢查都過，壓力測試沒有 500。打包好的安裝檔用一樣的方法在 Mac 上裝一份來跑，也是 260 個都過；透過手機版的 https 網址也整套跑過一次。還沒測到的是真的 Windows 電腦，跟拿真的手機在校園實地玩。</p>
+<table>
+  <thead><tr><th>測什麼</th><th>怎麼測</th><th>結果</th><th>日期</th></tr></thead>
+  <tbody>
+    <tr><td>單元測試：格子、校園邊界、技能、噴漆規則跟分數、多邊形、名字、成就、任務、回放、標記、教學、大魔王…</td><td><code>npm test</code>，不用資料庫，一秒內跑完</td><td>174 個全過</td><td class="nowrap">12/19</td></tr>
+  <tr><td>端到端：幾個玩家把整個遊戲走一遍（規格書第 9 節的聯合驗收也在裡面）</td><td><code>scripts/smoke.ts</code>，真的去叫 API 跟 Socket.IO</td><td>260 個檢查全過</td><td>12/19</td></tr>
+    <tr><td>壓力：好幾個人同時對同一棟噴、丟水彈</td><td><code>scripts/stress.ts</code></td><td>沒有 500，建築層數都合理</td><td>12/19</td></tr>
+    <tr><td>手機版網址</td><td>真的開 Cloudflare 通道，透過 https 跑端到端；模擬一支 iPhone 從大螢幕 QR code、取名字、GPS 到噴漆</td><td>260 個全過；GPS、加到主畫面、噴漆都正常</td><td>12/19</td></tr>
+    <tr><td>打包好的安裝檔</td><td>用一樣的做法裝一份 Mac 版的跑端到端</td><td>260 個全過，套件沒有少</td><td>12/19</td></tr>
+    <tr><td>主持人挑大魔王</td><td>Chrome 實際操作：三種選法、按取消、沒選就按、一般人看不到、手機排版</td><td>都對</td><td>12/19</td></tr>
+    <tr><td>本局大魔王</td><td>2D 頁跟大螢幕一起開，兩個人接力打到 15 層</td><td>加 50 分、跳大字、結算、回放都對</td><td>12/19</td></tr>
+    <tr><td>新手教學</td><td>Chrome 照卡片做到畢業；手機排版、點兩下放大</td><td>都對</td><td>12/19</td></tr>
+    <tr><td>舊資料升級</td><td>拿舊版的資料庫開新版</td><td>自動升級，舊帳號登得進去，教學不會突然跳出來</td><td>12/19</td></tr>
+    <tr><td>加到主畫面、隊伍標記</td><td>Chrome 實際操作；兩個同隊的頁面互標</td><td>都對</td><td>12/19</td></tr>
+    <tr><td>縮時回放</td><td>四個人同時打同一棟，播完對照畫布</td><td>每一棟都一模一樣</td><td>12/18</td></tr>
+    <tr><td>正式環境的開機</td><td><code>NODE_ENV=production</code>、<code>npm run build</code>、<code>start:cloud</code></td><td>沒設密碼會拒絕開機；設好之後都正常</td><td>12/18</td></tr>
+    <tr><td>安裝檔、<code>setup.bat</code> 在 Windows 上</td><td>還沒測</td><td>我只有 Mac，要找同學試</td><td></td></tr>
+  </tbody>
+</table>
+<h2>自己要跑測試的話</h2>
+<ol>
+  <li><code>npm test</code> 隨時都可以跑。</li>
+  <li>端到端測試要全新的資料，先開 <code>npm run demo -- --reset --no-open</code>（會清掉 demo 的資料）。</li>
+  <li>另開一個終端機跑 <code>npm run test:e2e</code>。後端不在 3000 的話前面加 <code>BASE=http://localhost:xxxx</code>。</li>
+  <li>smoke 裡有一段會等 10 秒看墨水有沒有回，所以不會馬上跑完；stress 可以一直重跑，不用清資料。</li>
+</ol>
+
+<!-- ================= 十 ================= -->
+<h1>十、每次更新做了什麼</h1>
+<p>從 11/04 寫第一版 README 到 12/19，一共更新了 23 次，細節都記在專案裡的 <code>CHANGELOG.md</code>。</p>
+<table>
+  <thead><tr><th>日期</th><th>做了什麼</th><th>重點</th></tr></thead>
+  <tbody>
+    <tr><td class="nowrap">12/19</td><td>這份說明改成 3D 版</td><td>原稿放進專案（<code>docs/guide.html</code>），<code>npm run guide</code> 就能重做</td></tr>
+    <tr><td>12/19</td><td>主持人在網頁上挑大魔王</td><td>隨機挑、我來選、不要；重做安裝檔跟 zip，手機版網址整套測過</td></tr>
+    <tr><td>12/19</td><td>本局大魔王</td><td>每局 2 棟、15 層、+50 分；大螢幕卡片跟大字；成就「打倒大魔王」</td></tr>
+    <tr><td>12/19</td><td>新手教學、2D 頁也能噴漆</td><td>5 步要真的做到；2D 頁切成噴漆就能玩 3D 畫布</td></tr>
+    <tr><td>12/19</td><td>加到手機主畫面</td><td>圖示、全螢幕；沒網路有「連不上伺服器」頁</td></tr>
+    <tr><td>12/19</td><td>隊伍標記</td><td>長按地圖叫隊友過來，4 種、只給同隊、30 秒不見</td></tr>
+    <tr><td>12/18</td><td>成就、本局任務、縮時回放</td><td>建築紀錄；11 個成就；每局抽 3 個任務；一局結束快轉 20 秒</td></tr>
+    <tr><td>12/18</td><td>角色、隊友位置、大螢幕、雲端開機指令</td><td>每人一隻動物；只給同隊的位置；投影用的戰況、QR code</td></tr>
+    <tr><td>12/18</td><td>免密碼進場</td><td>取個名字就玩；密碼變選配；隨機分派搬進後端</td></tr>
+    <tr><td>12/01</td><td>3D 畫布的後端（規格書 v1.1）</td><td>4 隊螢光色、401 棟建築、5 層塗滿、三種噴法、3D 分數決定輸贏</td></tr>
+    <tr><td>11/11</td><td>Windows 安裝檔（exe）</td><td>點兩下安裝、桌面有圖示，不用裝 Node.js</td></tr>
+    <tr><td>11/11</td><td>進度與功能說明（PDF）</td><td>第一版的這份說明</td></tr>
+    <tr><td>11/11</td><td>一鍵安裝檔更新、擋亂試密碼、手機 GPS 比較好用</td><td>點兩下會問要怎麼開；密碼錯 5 次擋 5 分鐘；地圖跟著人走、螢幕不暗</td></tr>
+    <tr><td>11/09</td><td>手機版（<code>demo:online</code>）</td><td>Cloudflare 臨時通道，https 網址加 QR code，4G 也連得到</td></tr>
+    <tr><td>11/08</td><td>一局一局玩、註解全部重寫</td><td>15 分鐘一局、結算跟清空、主持人結束按鈕、回合鎖</td></tr>
+    <tr><td>11/08</td><td>交易按鈕、排行榜、GPS、兩間新神廟</td><td>demo 頁可以交易；三種道具都拿得到</td></tr>
+    <tr><td>11/06</td><td>墨水會自己回復</td><td>每 10 秒回 1</td></tr>
+    <tr><td>11/06</td><td>可以 demo 了</td><td>2D demo 頁、內建資料庫、一鍵安裝、打包 zip</td></tr>
+    <tr><td>11/06</td><td>換成台大的真實地圖</td><td>OSM 校園邊界、659 格、地標放到真的位置</td></tr>
+    <tr><td>11/06</td><td>加了更新日誌</td><td><code>CHANGELOG.md</code></td></tr>
+    <tr><td>11/06</td><td>後端第一版（0.1.0）</td><td>所有格子玩法、六招技能接上 LinearAbiltyCastingThreeJS</td></tr>
+    <tr><td>11/04</td><td>README 改成口語版</td><td>內容沒變</td></tr>
+    <tr><td>11/04</td><td>第一版 README（後端規劃）</td><td>資料夾、分層、資料表、API</td></tr>
+  </tbody>
+</table>
+<p class="note">3D 版的測試數量（12/01 開始）：單元測試 83 → 93 → 107 → 128 → 143 → 152 → 163 → 173 → 174 個；端到端檢查 133 → 152 → 173 → 204 → 227 → 232 → 244 → 259 → 260 個。</p>
+
+<!-- ================= 十一 ================= -->
+<h1>十一、還有哪些限制、還沒做的</h1>
+<h2>現在的限制</h2>
+<ul>
+  <li>demo 是跑在某一台筆電上，筆電一關大家就不能玩；手機版的網址每次都不一樣。要固定網址、24 小時開著，就要放到雲端主機（設定在第六節，12/09 預演放過一次）。</li>
+  <li>Cloudflare 的臨時通道本來就是給測試用的，同時幾百個請求會被限制。學校 Wi-Fi 會不會擋通道、擋裝置互連，要實際在學校開一次才知道。</li>
+  <li>拿到網址的人都進得來，沒有「只有我們班的人」這種限制，目前只有擋亂試密碼。</li>
+  <li>現在是教室模式（<code>allowDemoFreePaint: true</code>）：點地圖就能噴、不檢查 GPS 跟射程。去戶外真的玩記得改成 <code>false</code>。</li>
+  <li>隊伍標記、密碼錯太多次的紀錄只存在記憶體，後端重開就沒了。</li>
+  <li>手機螢幕暗掉或切到別的 App，瀏覽器就拿不到 GPS。iPhone 從主畫面打開記不得瀏覽器裡的角色（要先設密碼）。</li>
+  <li>2D 頁要切到噴漆才看得到大魔王打到幾層（不然要多下載 300 多 KB 的建築資料）。</li>
+  <li>底圖直接用 OSM 的圖磚伺服器，試玩的人數應該沒問題，很多人同時用的話要換掉。</li>
+</ul>
+<h2>還沒做的</h2>
+<ul>
+  <li>3D 版（<code>/play/</code>）接上 12/18 之後的新功能（第七節最後那段）。我手上沒有前端的檔案，所以安裝檔跟 zip 裡只有 2D 頁跟大螢幕，QR code 掃了也是進 2D 頁。</li>
+  <li>格子版 12/01 的兩個修正還沒搬過來：墨水用完不開視野、正式模式只收手機 GPS（<code>--gps-only</code>）。</li>
+  <li>縮圈大逃殺任務：後端還沒有，現在是前端模擬的。</li>
+  <li>建築的館名：規格書說第 3 順位要用原型裡的 45 棟對照表，我手上沒有原型，先空著，拿到再補，沒名字的建築會變少。</li>
+  <li>找用 Windows 的同學試安裝檔；拿真的手機在校園試 GPS、螢幕不暗、加到主畫面。</li>
+</ul>
+<h2>要一起討論的</h2>
+<ul>
+  <li>遊戲數字：大魔王 15 層、50 分，墨水、冷卻、一局多久，都等試玩完再調。</li>
+  <li>401 棟建築裡有 75 個沒名字的棚架、雨遮，要不要拿掉。</li>
+  <li>雲端主機用哪一家、誰出錢；要不要加一個全班共用的通關密碼。</li>
+</ul>
+
+<!-- ================= 十二 ================= -->
+<h1>十二、遇到問題的時候</h1>
+<p>大部分的問題終端機都會印出原因。下面是比較常遇到的，都不行的話就把終端機截圖給我。</p>
+<table>
+  <thead><tr><th>看到什麼</th><th>為什麼</th><th>怎麼辦</th></tr></thead>
+  <tbody>
+    <tr><td>Windows 說「Windows 已保護您的電腦」</td><td>安裝檔沒有買數位簽章</td><td>按「其他資訊」再按「仍要執行」</td></tr>
+    <tr><td>安裝的時候說檔案寫不進去</td><td>NTU Splatoon 正開著，檔案被佔住</td><td>先把黑色的視窗關掉，再按「重試」</td></tr>
+    <tr><td>點桌面圖示，黑色視窗一下就不見了</td><td>程式還沒開始跑就出錯了，例如防毒軟體把檔案擋掉</td><td>解除安裝再重裝一次，還是一樣就跟我說</td></tr>
+    <tr><td>「找不到專案的其他檔案」</td><td>直接在 zip 裡面點了 setup</td><td>先解壓縮，再點解壓縮出來的資料夾裡的 setup</td></tr>
+    <tr><td>「這台電腦還沒裝 Node.js」或「版本太舊」</td><td>沒裝，或低於 22 版</td><td>從自動打開的頁面裝最新的 LTS，裝好再點一次</td></tr>
+    <tr><td>Mac 說「無法驗證開發者」</td><td>Mac 會擋從網路下載的檔案</td><td>系統設定 → 隱私權與安全性 → 強制打開；或在終端機跑 <code>bash setup.command</code></td></tr>
+    <tr><td>「3000 這個 port 已經有人在用了」</td><td>demo 已經開著，或別的程式用了 3000</td><td>先到那個終端機按 Ctrl+C 關掉舊的，或用 <code>PORT=3001 npm run demo</code></td></tr>
+    <tr><td>同學用 192.168 開頭的網址連不進來</td><td>不在同一個 Wi-Fi、學校 Wi-Fi 擋裝置互連，或 node 連網路的時候按了拒絕</td><td>改用手機熱點，或直接用手機版（選 2）</td></tr>
+    <tr><td>「通道沒開成功」或「Cloudflare 的通道斷掉了」</td><td>網路擋了 Cloudflare，或網路斷了一下</td><td>demo 還是開著；Ctrl+C 再選一次 2，網址會換新的，要重新傳給大家</td></tr>
+    <tr><td>手機版網址打不開</td><td>demo 已經關了，或是舊的網址</td><td>網址每次開都會換，用終端機最新印的那個</td></tr>
+    <tr><td>手機按 GPS 說只有 https 才給定位</td><td>用的是 192.168 開頭的 http 網址</td><td>改用手機版的 https 網址</td></tr>
+    <tr><td>「你沒有允許這個網頁用定位」</td><td>定位權限按了拒絕</td><td>到瀏覽器或手機的隱私權設定把定位打開，再按一次 GPS</td></tr>
+    <tr><td>主畫面的圖示打開說「連不上伺服器」</td><td>那是上一次 demo 的網址，已經失效了</td><td>刪掉舊的圖示，用這次的網址重新加</td></tr>
+    <tr><td>iPhone 從主畫面打開變成一個新的人</td><td>iPhone 主畫面跟瀏覽器分開記東西</td><td>先在瀏覽器設密碼，從主畫面打開之後用「我設過密碼，用密碼登入」</td></tr>
+    <tr><td>噴了那棟卻沒變色</td><td>同一個人連打同一棟、自己隊已經塗滿、或別隊剛塗滿還在保護期</td><td>看畫面的提示：換一棟、找隊友接力，或等 10 秒</td></tr>
+    <tr><td>大螢幕寫「這是這台電腦自己的網址」</td><td>大螢幕用 localhost 開的，QR code 別人掃了連不到</td><td>用終端機印的 Wi-Fi 網址或手機版網址打開大螢幕</td></tr>
+    <tr><td>主持人那塊沒出現</td><td>不是用帶 <code>?admin=…</code> 的網址開的</td><td>用終端機印的主持人網址開（自動打開的瀏覽器就是）</td></tr>
+    <tr><td>別人也看得到主持人那塊</td><td>主持人網址被傳出去了</td><td>刪掉 <code>.data/admin-key</code> 再重開 demo 就會換一組</td></tr>
+    <tr><td>「密碼錯太多次了」</td><td>5 分鐘內錯了 5 次</td><td>等訊息說的分鐘數。真的忘記密碼的話只能換一個名字重新進場</td></tr>
+    <tr><td>改了地標或地圖大小卻沒變</td><td>seed 會跳過已經有的地標跟格子</td><td>點 setup 選 3，清掉資料重來</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>

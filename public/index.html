@@ -1,0 +1,180 @@
+<!doctype html>
+<!--
+  demo 頁面的骨架：上面一條（名字、墨水、這一局、記分板）、左邊地圖、右邊面板
+  畫面上的東西都是 demo.js 填進去的，這裡只是先挖好位置（看 id 就知道是哪一塊）
+-->
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NTU Splatoon demo</title>
+    <!-- 加到手機主畫面用的：說明書、圖示、手機最上面那條的顏色（見 public/pwa.js） -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-title" content="NTU Splatoon" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!-- 放在最前面：瀏覽器說「可以安裝了」的那一刻，才不會比它早發生而漏接 -->
+    <script src="/pwa.js"></script>
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/demo.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <strong class="title">NTU Splatoon</strong>
+      <span id="me" class="me"></span>
+      <div id="ink" class="ink" hidden>
+        <div id="ink-fill"></div>
+        <span id="ink-text"></span>
+      </div>
+      <span id="round" class="round" title="這一局還剩多久，時間到就結算、地圖清空重來"></span>
+      <div id="score" class="score"></div>
+      <button id="install" class="ghost" type="button" hidden>📲 加到主畫面</button>
+      <button id="bind-open" class="ghost" type="button" hidden>🔒 設密碼</button>
+      <button id="logout" class="ghost" type="button" hidden>登出</button>
+    </header>
+
+    <main class="layout">
+      <div id="map"></div>
+      <aside class="panel">
+        <p id="hint" class="hint">地圖載入中…</p>
+        <button id="gps" class="gps" type="button" hidden>📍 用 GPS 定位</button>
+        <!-- 主持人才看得到（網址有帶 ?admin=主持人密碼） -->
+        <section id="host-section" class="host-box" hidden>
+          <h2>🎤 主持人</h2>
+          <fieldset class="next-boss">
+            <legend>下一局的大魔王</legend>
+            <div class="next-boss-modes">
+              <label><input type="radio" name="next-boss" value="random" checked> 隨機挑</label>
+              <label><input type="radio" name="next-boss" value="pick"> 我來選</label>
+              <label><input type="radio" name="next-boss" value="none"> 不要</label>
+            </div>
+            <div id="next-boss-picks" class="next-boss-picks" hidden></div>
+          </fieldset>
+          <button id="end-round" class="end-round" type="button">⏭ 現在結束這一局</button>
+        </section>
+        <section id="paint-section" hidden>
+          <h2>點地圖的時候</h2>
+          <div class="mode-switch">
+            <button id="mode-walk" type="button" class="on" aria-pressed="true">🚶 走路（格子）</button>
+            <button id="mode-paint" type="button" aria-pressed="false">🎨 噴漆（3D 畫布）</button>
+          </div>
+          <button id="bomb" class="bomb" type="button" hidden>💣 超大水彈</button>
+          <p class="note">噴漆是規格書 v1.1 的玩法：點建築塗一層，塗 5 層才算佔領，同一個人不能連打同一棟。走路是舊的格子玩法。</p>
+          <div id="boss-box" class="boss-box" hidden>
+            <h3>👹 本局大魔王</h3>
+            <ol id="boss-list" class="boss-list"></ol>
+            <p id="boss-note" class="note"></p>
+          </div>
+        </section>
+        <section id="me-section" hidden>
+          <h2>我的角色</h2>
+          <div class="me-settings">
+            <label>角色<select id="avatar-select"></select></label>
+            <label class="check"><input type="checkbox" id="share-toggle" />分享我的位置給隊友</label>
+            <button id="tutorial-open" class="ghost" type="button">📖 新手教學</button>
+            <p class="note">只有同隊看得到，而且人要在校園裡才會分享。地圖上掛著名字的動物就是你的隊友。</p>
+          </div>
+        </section>
+        <section id="progress-section" hidden>
+          <h2>本局任務</h2>
+          <ol id="missions" class="missions"></ol>
+          <h2>成就 <span id="badge-count"></span></h2>
+          <div id="badges" class="badges"></div>
+          <p class="note">任務跟大部分的成就要噴漆才拿得到：上面切到「🎨 噴漆」就可以在這頁噴。</p>
+        </section>
+        <section>
+          <h2>技能</h2>
+          <div id="abilities" class="abilities"></div>
+        </section>
+        <section>
+          <h2>道具</h2>
+          <div id="items" class="items"></div>
+        </section>
+        <section>
+          <h2>動態</h2>
+          <ol id="log" class="log"></ol>
+        </section>
+        <section>
+          <h2>排行榜</h2>
+          <ol id="leaderboard" class="leaderboard"></ol>
+          <p id="last-round" class="last-round"></p>
+        </section>
+        <section id="trade-section" hidden>
+          <h2>交易</h2>
+          <form id="trade-form" class="trade-form">
+            <input name="to" placeholder="對方的暱稱" required maxlength="20" />
+            <label>我給<select name="give" id="trade-give"></select></label>
+            <label>我想要<select name="want" id="trade-want"></select></label>
+            <button type="submit">送出</button>
+          </form>
+          <ol id="trades" class="trades"></ol>
+        </section>
+      </aside>
+    </main>
+
+    <!-- 進場畫面：平常是「取個名字就玩」，下面可以切到「用密碼登入」 -->
+    <div id="login" class="overlay" hidden>
+      <form id="guest-form" class="card">
+        <h1>NTU Splatoon</h1>
+        <p>取個名字就能開始玩，不用註冊。這台裝置會記住你，下次打開直接進遊戲。</p>
+        <label>你的名字
+          <span class="name-row">
+            <input name="nickname" id="guest-name" required maxlength="20" autocomplete="off" />
+            <button type="button" id="reroll" class="ghost" title="換一個隨機的名字">🎲 換一個</button>
+          </span>
+        </label>
+        <label>隊伍<select name="teamId" id="team-select"></select></label>
+        <button type="submit">開始玩</button>
+        <p id="guest-error" class="error"></p>
+        <button type="button" id="to-password" class="link">我設過密碼，用密碼登入</button>
+        <p class="small">想自己跟自己對打的話，另外開一個無痕視窗再進來一次就好（一般分頁會記得同一個人）。</p>
+      </form>
+
+      <form id="login-form" class="card" hidden>
+        <h1>用密碼登入</h1>
+        <p>在別的裝置玩過、而且設過密碼的話，打一樣的名字跟密碼，就能登回同一個角色。</p>
+        <label>名字<input name="nickname" required maxlength="20" autocomplete="username" /></label>
+        <label>密碼<input name="password" type="password" required minlength="4" autocomplete="current-password" /></label>
+        <button type="submit">登入</button>
+        <p id="login-error" class="error"></p>
+        <button type="button" id="to-guest" class="link">← 回去取個名字直接玩</button>
+      </form>
+    </div>
+
+    <!-- 設定密碼（綁定帳號）：不設也能玩，設了之後換裝置也登得回來 -->
+    <!-- 不要把 id 取成 bind：瀏覽器會把它變成 window.bind，Leaflet 手機上的「點兩下放大」會壞掉 -->
+    <div id="bind-dialog" class="overlay" hidden>
+      <form id="bind-form" class="card">
+        <h1 id="bind-title">設定密碼</h1>
+        <p id="bind-text"></p>
+        <label id="bind-old" hidden>舊密碼<input name="oldPassword" type="password" autocomplete="current-password" /></label>
+        <label>新密碼（至少 4 個字）<input name="password" type="password" required minlength="4" autocomplete="new-password" /></label>
+        <button type="submit">儲存</button>
+        <p id="bind-error" class="error"></p>
+        <button type="button" id="bind-close" class="link">先不用</button>
+      </form>
+    </div>
+
+    <!-- 一局結束的時候跳出來的結算 -->
+    <div id="round-end" class="overlay" hidden>
+      <div class="card">
+        <h1 id="round-end-title"></h1>
+        <p id="round-end-winner"></p>
+        <ol id="round-end-teams" class="result-teams"></ol>
+        <p id="round-end-mvp-title">這局 MVP</p>
+        <ol id="round-end-mvp" class="result-mvp"></ol>
+        <p id="round-end-bosses" hidden></p>
+        <p>地圖已經清空，迷霧回來了、神廟重新藏好，大家的墨水補滿、道具清空。</p>
+        <button id="round-end-close" class="close" type="button">開始下一局</button>
+      </div>
+    </div>
+
+    <script src="/vendor/leaflet/leaflet.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/demo.js"></script>
+  </body>
+</html>

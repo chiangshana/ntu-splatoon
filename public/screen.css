@@ -1,0 +1,516 @@
+/*
+ * 大螢幕觀戰頁的外觀：深色底，字很大，投影在教室後排也看得清楚
+ * 想換顏色的話改下面 :root 那幾個就好
+ */
+:root {
+  --bg: #0b1020;
+  --panel: #121a30;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --line: #24304f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+
+.screen {
+  display: grid;
+  grid-template-columns: 1fr minmax(360px, 30vw);
+  height: 100%;
+}
+
+/* 地圖跟蓋在上面的回放條 */
+.map-wrap {
+  position: relative;
+  min-height: 0;
+}
+
+#map {
+  height: 100%;
+  background: #1e293b;
+}
+
+/* 底圖調暗、變灰，隊伍的顏色才會跳出來 */
+#map .leaflet-tile-pane {
+  filter: grayscale(1) brightness(0.55) contrast(1.1);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+  min-height: 0;
+  padding: 2.5vh 1.6vw;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+}
+
+.head h1 {
+  margin: 0;
+  font-size: clamp(24px, 2.6vw, 52px);
+  letter-spacing: 0.02em;
+}
+
+.round {
+  margin: 0.4vh 0 0;
+  color: var(--muted);
+  font-size: clamp(16px, 1.5vw, 30px);
+  font-variant-numeric: tabular-nums;
+}
+
+.round.ending {
+  color: #fca5a5;
+}
+
+h2 {
+  margin: 0 0 1vh;
+  color: var(--muted);
+  font-size: clamp(13px, 1vw, 20px);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+/* 各隊分數：一條一條的長條，分數越多越長 */
+.teams {
+  display: grid;
+  gap: 1.2vh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.teams li {
+  display: grid;
+  gap: 0.5vh;
+}
+
+.teams .row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: clamp(16px, 1.4vw, 28px);
+  font-weight: 700;
+}
+
+.teams .points {
+  font-variant-numeric: tabular-nums;
+}
+
+.teams .bar {
+  height: clamp(8px, 1.2vh, 16px);
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.teams .fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--team);
+  transition: width 0.6s ease;
+}
+
+.teams .sub {
+  color: var(--muted);
+  font-size: clamp(12px, 0.9vw, 18px);
+}
+
+/* 本局任務：放在地圖左下角的小卡片，一行一個，右邊是幾個人完成了 */
+/* 地圖左下角的兩張卡片：大魔王在上、任務在下 */
+.map-cards {
+  position: absolute;
+  bottom: 3vh;
+  left: 1.2vw;
+  z-index: 800;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2vh;
+  max-width: min(440px, 42%);
+}
+
+.map-card {
+  padding: 1.4vh 1.1vw;
+  border-radius: 14px;
+  background: rgb(11 16 32 / 88%);
+}
+
+.map-card[hidden] {
+  display: none;
+}
+
+.map-card h2 {
+  margin-bottom: 0.8vh;
+}
+
+/* 大魔王：名字、誰的幾層、長條 */
+.bosses {
+  display: grid;
+  gap: 1vh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bosses .row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1vw;
+  font-size: clamp(13px, 1vw, 20px);
+}
+
+.bosses .count {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bosses .bar {
+  height: 0.8vh;
+  min-height: 5px;
+  margin-top: 0.4vh;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.bosses .fill {
+  height: 100%;
+  background: var(--team);
+  transition: width 0.3s;
+}
+
+/* 打倒大魔王的時候跳出來的大字 */
+.boss-banner {
+  position: absolute;
+  top: 2.5vh;
+  left: 50%;
+  z-index: 850;
+  max-width: 80%;
+  padding: 1.4vh 2vw;
+  border: 4px solid var(--team);
+  border-radius: 18px;
+  background: rgb(11 16 32 / 92%);
+  box-shadow: 0 0 40px var(--team);
+  font-size: clamp(20px, 2.2vw, 44px);
+  font-weight: 800;
+  text-align: center;
+  transform: translateX(-50%);
+  animation: boss-pop 0.5s ease-out;
+}
+
+.boss-banner[hidden] {
+  display: none;
+}
+
+@keyframes boss-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boss-banner {
+    animation: none;
+  }
+}
+
+/* 地圖上大魔王的牌子 */
+.boss-marker {
+  width: 0;
+  height: 0;
+  border: 0;
+  background: none;
+}
+
+.boss-tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0.3vh 0.7vw;
+  border: 3px solid var(--team);
+  border-radius: 999px;
+  background: rgb(11 16 32 / 90%);
+  color: var(--text);
+  box-shadow: 0 0 14px var(--team);
+  font-size: clamp(12px, 0.95vw, 19px);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.missions {
+  display: grid;
+  gap: 0.6vh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.missions li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1vw;
+  font-size: clamp(13px, 1vw, 20px);
+  line-height: 1.35;
+}
+
+.missions .count {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.missions .count.some {
+  color: #86efac;
+}
+
+/* 即時動態：新的在最上面 */
+.feed-box {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.feed {
+  display: grid;
+  gap: 0.8vh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feed li {
+  padding: 0.8vh 0.8vw;
+  border-left: 4px solid var(--team, var(--line));
+  border-radius: 6px;
+  background: rgb(255 255 255 / 5%);
+  font-size: clamp(14px, 1.1vw, 22px);
+  line-height: 1.4;
+  animation: pop 0.4s ease;
+}
+
+.feed .time {
+  margin-right: 0.5em;
+  color: var(--muted);
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+}
+
+.feed .empty {
+  border-left-color: var(--line);
+  color: var(--muted);
+  animation: none;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+/* 掃我加入 */
+.join {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  padding-top: 2vh;
+  border-top: 1px solid var(--line);
+}
+
+.qr {
+  width: clamp(110px, 10vw, 220px);
+  height: auto;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.join p {
+  margin: 0.3vh 0;
+  color: var(--muted);
+  font-size: clamp(13px, 1vw, 20px);
+}
+
+.join .join-title {
+  color: var(--text);
+  font-size: clamp(20px, 2vw, 40px);
+  font-weight: 800;
+}
+
+.join-url {
+  word-break: break-all;
+}
+
+.join-warn {
+  color: #fca5a5 !important;
+}
+
+/* 縮時回放：地圖右上角一塊，有標題、進度條、播到這局的第幾分鐘 */
+.replay {
+  position: absolute;
+  top: 2.5vh;
+  right: 1.2vw;
+  z-index: 800;
+  width: min(460px, 42%);
+  padding: 1.6vh 1.6vw;
+  border-radius: 16px;
+  background: rgb(11 16 32 / 88%);
+  text-align: center;
+  animation: rise 0.6s ease;
+}
+
+.replay[hidden] {
+  display: none;
+}
+
+.replay-title {
+  margin: 0 0 1vh;
+  font-size: clamp(18px, 1.8vw, 36px);
+  font-weight: 800;
+}
+
+.replay-bar {
+  height: clamp(6px, 1vh, 12px);
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.replay-fill {
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff2a85, #00d4ff, #84cc16, #ff6b00);
+}
+
+.replay-clock {
+  margin: 0.8vh 0 0;
+  color: var(--muted);
+  font-size: clamp(13px, 1.1vw, 22px);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 一局結束的結算 */
+.result {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: rgb(5 8 20 / 80%);
+}
+
+.result[hidden] {
+  display: none;
+}
+
+.result-card {
+  display: grid;
+  gap: 2vh;
+  justify-items: center;
+  width: min(900px, 80vw);
+  padding: 5vh 4vw;
+  border-radius: 24px;
+  background: var(--panel);
+  text-align: center;
+  animation: rise 0.6s ease;
+}
+
+.result-round {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(18px, 1.8vw, 36px);
+}
+
+.result-winner {
+  margin: 0;
+  font-size: clamp(36px, 5vw, 96px);
+}
+
+.result-teams {
+  display: grid;
+  gap: 1vh;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result-teams li {
+  display: flex;
+  justify-content: space-between;
+  padding: 1.2vh 1.5vw;
+  border-radius: 12px;
+  background: var(--team);
+  color: #0b1020;
+  font-size: clamp(18px, 1.8vw, 36px);
+  font-weight: 800;
+}
+
+.result-mvp-title {
+  margin: 1vh 0 0;
+  color: var(--muted);
+  font-size: clamp(14px, 1.2vw, 24px);
+  letter-spacing: 0.2em;
+}
+
+.result-mvp {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(18px, 1.8vw, 36px);
+  line-height: 1.6;
+}
+
+.result-bosses {
+  margin: 0;
+  font-size: clamp(16px, 1.4vw, 28px);
+}
+
+.result-bosses[hidden] {
+  display: none;
+}
+
+.result-next {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(13px, 1vw, 20px);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+  }
+}
+
+/* 直的螢幕（或很窄）的時候，地圖在上、資訊在下 */
+@media (max-aspect-ratio: 1/1) {
+  .screen {
+    grid-template-columns: 1fr;
+    grid-template-rows: 55vh 1fr;
+  }
+
+  .side {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}

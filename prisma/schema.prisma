@@ -1,0 +1,372 @@
+// 資料庫裡有哪些表、每張表有哪些欄位，都寫在這個檔案
+// 可以把一個 model 想成 Excel 的一張工作表，每一行（field）就是一欄
+//
+// 改完這個檔案要跑 npm run db:migrate，Prisma 會幫你產生一個 migration
+// （放在 prisma/migrations/ 裡的 SQL，就是「資料庫要怎麼從舊的樣子改成新的樣子」），記得一起交上去
+//
+// 看不懂型別的話：String 文字、Int 整數、Float 小數、Boolean 是或否、DateTime 時間、Json 一包資料
+// 後面有 ? 的代表可以是空的（null）
+// @id 是這張表的編號欄，@relation 是「這欄對到另一張表的哪一筆」
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 地標有四種：高塔、建築、補給點、神廟
+enum LandmarkType {
+  TOWER
+  BUILDING
+  SUPPLY
+  SHRINE
+}
+
+// 補給點有三種：便利商店、餐廳、飲水機
+enum SupplyKind {
+  CONVENIENCE_STORE
+  RESTAURANT
+  WATER_FOUNTAIN
+}
+
+// 交易的狀態：等對方回覆、成交、被拒絕、取消了
+enum TradeStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+// ---- 下面這幾張是 seed（npm run db:seed）會先建好的 ----
+
+/// 校園的一格。位置是 seed 建的，誰佔領是遊戲開始之後才寫進來
+model GridCell {
+  id          String    @id // 長得像 r13c20，就是第 13 列、第 20 欄
+  row         Int
+  col         Int
+  centerLat   Float // 這格中心點的緯度
+  centerLng   Float // 這格中心點的經度
+  name        String? // 有建築的格子會寫建築名字，例如「法學院」
+  ownerTeamId String? // 現在是哪一隊的，沒人塗過就是空的
+  claimedById String? // 最後是誰塗的
+  claimedAt   DateTime? // 最後被塗的時間，拿來算冷卻
+  shieldUntil DateTime? // 護盾到什麼時候
+
+  ownerTeam Team?          @relation(fields: [ownerTeamId], references: [id])
+  claimedBy Player?        @relation(fields: [claimedById], references: [id])
+  landmarks Landmark[]
+  claims    ClaimEvent[]
+  revealed  RevealedCell[]
+
+  @@unique([row, col])
+}
+
+/// 道具的資料，內容是從 src/domain/catalog.ts 抄過來的，要改道具去改那個檔案
+model ItemDefinition {
+  code        String  @id // 道具代號，例如 SHIELD
+  name        String
+  description String
+  effect      Json // 用下去的效果，格式看 catalog.ts
+  tradable    Boolean @default(true) // 能不能拿去交易
+
+  inventory InventoryItem[]
+  shrines   Landmark[]
+}
+
+/// 地標，內容從 prisma/landmarks.ts 來
+model Landmark {
+  id             String       @id @default(cuid())
+  name           String
+  type           LandmarkType
+  lat            Float
+  lng            Float
+  cellId         String // 在哪一格
+  hidden         Boolean      @default(false) // 神廟是藏起來的，找到之前地圖上看不到
+  revealRadius   Float? // 高塔才有：佔到之後周圍幾公尺看得到
+  supplyKind     SupplyKind? // 補給點才有：是哪一種
+  radiusMeters   Float? // 神廟才有：走到多近才算找到
+  rewardItemCode String? // 神廟才有：找到送什麼道具
+
+  cell       GridCell        @relation(fields: [cellId], references: [id])
+  rewardItem ItemDefinition? @relation(fields: [rewardItemCode], references: [code])
+  visits     LandmarkVisit[]
+
+  @@index([cellId])
+}
+
+/// 隊伍，從 config.ts 的 teams 抄過來
+model Team {
+  id    String @id // 例如 "red"
+  name  String // 例如「紅隊」
+  color String // 地圖上的顏色
+
+  players        Player[]
+  cells          GridCell[]
+  claims         ClaimEvent[]
+  revealed       RevealedCell[]
+  buildingStates BuildingState[] // 3D 畫布：這隊塗了哪些建築
+  inkSplatters   InkSplatter[] // 3D 畫布：這隊噴在地上的水花
+}
+
+// ---- 下面這些是遊戲開始之後才會慢慢長出來的 ----
+
+/// 一個玩家
+model Player {
+  id              String    @id @default(cuid())
+  nickname        String    @unique // 暱稱不能重複
+  passwordHash    String? // 不是存密碼本人，是打亂過的版本，見 src/lib/password.ts。免密碼進場的訪客是空的，自己設了密碼才有
+  teamId          String
+  ink             Int // 剩多少墨水
+  inkUpdatedAt    DateTime  @default(now()) // 墨水從這個時間開始算自己回復
+  lastLat         Float? // 最後一次的位置
+  lastLng         Float?
+  lastLocatedAt   DateTime? // 最後一次「有採用」的位置是什麼時候
+  lastSeenAt      DateTime? // 最後一次有送位置過來（不管有沒有採用）
+  createdAt       DateTime  @default(now())
+  walkCarryMeters Float     @default(0) // 3D 畫布的走路回墨水：上次還沒走滿 10 公尺的部分，下次接著算
+  avatar          String? // 自己選的角色（src/domain/names.ts 的 AVATARS 的 id）。沒選過是空的，就用名字裡的動物
+  sharePosition   Boolean   @default(true) // 要不要把位置分享給隊友（只給同隊、只有在校園裡）
+  tutorialHidden  Boolean   @default(false) // 新手教學收起來了沒（自己按「先不用」、或是教學出來之前就玩過的人）
+
+  team             Team                @relation(fields: [teamId], references: [id])
+  inventory        InventoryItem[]
+  claims           ClaimEvent[]
+  claimedCells     GridCell[]
+  visits           LandmarkVisit[]
+  casts            AbilityCast[]
+  tradesSent       Trade[]             @relation("TradeFrom")
+  tradesReceived   Trade[]             @relation("TradeTo")
+  paintedBuildings BuildingState[]     @relation("BuildingLastPainter") // 3D 畫布：最後一發是自己打的建築
+  inkSplatters     InkSplatter[] // 3D 畫布：自己噴的水花
+  buildingHits     BuildingHit[] // 3D 畫布：自己打中建築的每一下
+  achievements     PlayerAchievement[] // 解鎖的成就
+  missionsDone     MissionDone[] // 完成的本局任務
+  tutorialSteps    TutorialStep[] // 新手教學做到哪
+}
+
+/// 背包：某個玩家的某種道具有幾個
+model InventoryItem {
+  playerId String
+  itemCode String
+  quantity Int
+
+  player Player         @relation(fields: [playerId], references: [id])
+  item   ItemDefinition @relation(fields: [itemCode], references: [code])
+
+  @@id([playerId, itemCode])
+}
+
+/// 每次塗到一格就記一筆，排行榜會用到，之後也可以拿來做回放
+model ClaimEvent {
+  id        String   @id @default(cuid())
+  cellId    String
+  playerId  String
+  teamId    String
+  castId    String? // 用技能塗的才有，走路塗的是空的
+  createdAt DateTime @default(now())
+
+  cell   GridCell     @relation(fields: [cellId], references: [id])
+  player Player       @relation(fields: [playerId], references: [id])
+  team   Team         @relation(fields: [teamId], references: [id])
+  cast   AbilityCast? @relation(fields: [castId], references: [id])
+
+  @@index([cellId])
+  @@index([teamId, createdAt])
+}
+
+/// 戰爭迷霧：每一隊已經看得到哪些格子，一隊一格一筆
+model RevealedCell {
+  teamId     String
+  cellId     String
+  revealedAt DateTime @default(now())
+
+  team Team     @relation(fields: [teamId], references: [id])
+  cell GridCell @relation(fields: [cellId], references: [id])
+
+  @@id([teamId, cellId])
+  @@index([cellId])
+}
+
+/// 誰去過哪個地標。補給點拿來算冷卻，神廟拿來擋「同一個人領第二次」
+model LandmarkVisit {
+  playerId     String
+  landmarkId   String
+  firstVisitAt DateTime @default(now())
+  lastUseAt    DateTime @default(now())
+
+  player   Player   @relation(fields: [playerId], references: [id])
+  landmark Landmark @relation(fields: [landmarkId], references: [id])
+
+  @@id([playerId, landmarkId])
+}
+
+/// 玩家之間的交易
+model Trade {
+  id        String      @id @default(cuid())
+  fromId    String // 發起的人
+  toId      String // 被邀請的人
+  offer     Json // 長這樣：{ give: [{ code, quantity }], want: [{ code, quantity }] }
+  status    TradeStatus @default(PENDING)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  from Player @relation("TradeFrom", fields: [fromId], references: [id])
+  to   Player @relation("TradeTo", fields: [toId], references: [id])
+
+  @@index([fromId, status])
+  @@index([toId, status])
+}
+
+/// 每次放技能記一筆，拿來算冷卻，之後也可以拿來做回放
+model AbilityCast {
+  id        String   @id @default(cuid())
+  playerId  String
+  abilityId String // 跟前端那個 repo 的 ELEMENTS 一樣，例如 "ice"
+  originX   Float // 從哪裡放的（公尺座標，見 src/domain/geo.ts）
+  originZ   Float
+  dirX      Float // 往哪個方向
+  dirZ      Float
+  distance  Float // 放多遠
+  createdAt DateTime @default(now())
+
+  player Player       @relation(fields: [playerId], references: [id])
+  claims ClaimEvent[]
+
+  @@index([playerId, abilityId, createdAt])
+}
+
+/// 一局。時間到（或主持人按結束）就結算，然後整張地圖清空、開下一局
+model Round {
+  id        Int       @id @default(autoincrement()) // 第幾局
+  startedAt DateTime  @default(now())
+  endsAt    DateTime? // 預定什麼時候結束；空的代表不限時間，要主持人手動結束
+  endedAt   DateTime? // 真的結束的時間；還在玩的那局是空的
+  result    Json? // 結算結果：每隊幾格、誰贏、MVP，格式看 src/domain/round.ts
+  bosses    Json      @default("[]") // 這局的大魔王：[{ buildingId, maxHp, bonusScore }]，開局的時候挑好（見 src/domain/bosses.ts）
+
+  buildingStates BuildingState[] // 3D 畫布：這局每棟建築塗到哪
+  inkSplatters   InkSplatter[] // 3D 畫布：這局地上的水花
+  buildingHits   BuildingHit[] // 3D 畫布：這局建築被打中的每一下（回放用）
+  missionsDone   MissionDone[] // 這局誰完成了哪個任務
+}
+
+// ---- 3D 畫布（組內規格書 v1.1 第 3 節）----
+// 建築的形狀跟館名放在 src/data/ntu-buildings.json，資料庫只存「這一局打成怎樣」
+// 每一局都是新的 roundId，所以下一局自然就是一張白的畫布，舊的局留著當戰報
+
+// 三種噴法：單發、超大水彈、走路軌跡
+enum PaintMode {
+  SINGLE
+  BOMB
+  TRAIL
+}
+
+// 每一棟建築在這一局塗到第幾層（0 是白的，maxHp 是塗滿到屋頂）
+model BuildingState {
+  roundId         Int
+  buildingId      String // 跟 ntu-buildings.json 的 id 一樣，例如 "way_123456"、"rel_7890"
+  ownerTeamId     String? // 現在是哪隊的漆，null 是白的（hp = 0）
+  lastPaintedById String? // 最後一發打中的人（擋同一個人連打用）
+  hp              Int       @default(0) // 塗了幾層，0 ～ maxHp
+  maxHp           Int       @default(5) // 幾發塗滿，預設 5
+  capturedAt      DateTime? // 塗滿的時間（算 10 秒保護期用）
+  updatedAt       DateTime  @updatedAt
+  shieldUntil     DateTime? // 護盾到什麼時候（先留著，之後給道具用）
+
+  round         Round   @relation(fields: [roundId], references: [id])
+  ownerTeam     Team?   @relation(fields: [ownerTeamId], references: [id])
+  lastPaintedBy Player? @relation("BuildingLastPainter", fields: [lastPaintedById], references: [id])
+
+  @@id([roundId, buildingId])
+  @@index([roundId, ownerTeamId])
+}
+
+// 每一發噴在地上的水花。seed 是亂數種子，大家用同一個 seed 畫，看到的形狀就會一模一樣
+model InkSplatter {
+  id        String    @id @default(cuid())
+  roundId   Int
+  playerId  String
+  teamId    String
+  lat       Float
+  lng       Float
+  mode      PaintMode
+  seed      Int // 0 ～ 999999
+  createdAt DateTime  @default(now())
+
+  round  Round  @relation(fields: [roundId], references: [id])
+  player Player @relation(fields: [playerId], references: [id])
+  team   Team   @relation(fields: [teamId], references: [id])
+
+  @@index([roundId, createdAt])
+  @@index([roundId, teamId])
+  @@index([playerId, mode, createdAt]) // 算每種噴法的冷卻用（找這個人上一次用這種噴法是什麼時候）
+}
+
+// 打中建築的那一下是塗還是洗：PAINT 是塗自己隊的（白的變 1 樓也算），WASH 是洗掉別隊的一層
+enum HitEffect {
+  PAINT
+  WASH
+}
+
+// 建築每被打中一下就記一筆（被擋下來的不算）。BuildingState 只存最後的樣子，這裡存過程，
+// 縮時回放照順序重播這些，成就跟任務也是數這張表（塗過幾棟、塗滿幾棟、洗了幾層）
+model BuildingHit {
+  id          Int       @id @default(autoincrement()) // 照寫進去的順序編號，回放照這個順序播（同一棟一定是先打的先寫）
+  roundId     Int
+  buildingId  String // 跟 ntu-buildings.json 的 id 一樣
+  playerId    String // 誰打的
+  teamId      String // 打的人是哪隊
+  effect      HitEffect
+  ownerTeamId String? // 打完之後這棟是哪隊的（洗回白的就是空的）
+  hp          Int // 打完之後塗到幾層
+  maxHp       Int
+  captured    Boolean   @default(false) // 這一下剛好把它塗滿
+  createdAt   DateTime  @default(now())
+
+  round  Round  @relation(fields: [roundId], references: [id])
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@index([roundId, createdAt])
+  @@index([playerId, roundId])
+}
+
+// ---- 成就跟本局任務（見 src/domain/achievements.ts、missions.ts）----
+
+// 誰解鎖了哪個成就。成就是永久的，一局結束也不會清掉
+model PlayerAchievement {
+  playerId      String
+  achievementId String // 見 src/domain/achievements.ts 的 ACHIEVEMENTS，例如 "first_shot"
+  unlockedAt    DateTime @default(now())
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@id([playerId, achievementId])
+}
+
+/// 新手教學：誰做完了哪一步（步驟在 src/domain/tutorial.ts，例如 "shoot"）。全部做完會解鎖「新手畢業」
+model TutorialStep {
+  playerId String
+  stepId   String
+  doneAt   DateTime @default(now())
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@id([playerId, stepId])
+}
+
+// 誰在第幾局完成了哪個任務。每局的任務是照局數抽的（不用存），這裡只記誰完成了、獎勵發過了沒
+model MissionDone {
+  roundId     Int
+  playerId    String
+  missionId   String // 見 src/domain/missions.ts 的 MISSIONS，例如 "bombs2"
+  completedAt DateTime @default(now())
+
+  round  Round  @relation(fields: [roundId], references: [id])
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@id([roundId, playerId, missionId])
+  @@index([roundId, missionId])
+}

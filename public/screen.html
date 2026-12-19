@@ -1,0 +1,84 @@
+<!doctype html>
+<!--
+  大螢幕觀戰頁：投影在教室前面，讓大家看到整個校園現在被塗成什麼樣子
+  不用登入。左邊是地圖（建築、水花、大魔王，左下角是這局的大魔王跟任務），右邊是各隊分數、即時動態、掃了就能加入的 QR code
+  一局結束的時候，地圖會先把整局快轉播一次（縮時回放），再跳結算
+  畫面上的東西都是 screen.js 填進去的
+-->
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NTU Splatoon 大螢幕</title>
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/screen.css" />
+  </head>
+  <body>
+    <main class="screen">
+      <div class="map-wrap">
+        <div id="map"></div>
+        <!-- 地圖左下角：這局的大魔王跟任務（那裡是校外，不會擋到建築） -->
+        <div class="map-cards">
+          <section id="bosses-card" class="map-card" hidden>
+            <h2>👹 本局大魔王</h2>
+            <ol id="bosses" class="bosses"></ol>
+          </section>
+          <section class="map-card">
+            <h2>本局任務</h2>
+            <ol id="missions" class="missions"></ol>
+          </section>
+        </div>
+        <!-- 有人打倒大魔王的時候，地圖上面正中間跳出來的大字（幾秒後自己收起來） -->
+        <div id="boss-banner" class="boss-banner" hidden></div>
+        <!-- 縮時回放的時候蓋在地圖右上角的那塊（也是校外） -->
+        <div id="replay" class="replay" hidden>
+          <p id="replay-title" class="replay-title"></p>
+          <div class="replay-bar"><div id="replay-fill" class="replay-fill"></div></div>
+          <p id="replay-clock" class="replay-clock"></p>
+        </div>
+      </div>
+      <aside class="side">
+        <header class="head">
+          <h1>NTU Splatoon</h1>
+          <p id="round" class="round"></p>
+        </header>
+        <section>
+          <h2>戰況</h2>
+          <ol id="teams" class="teams"></ol>
+        </section>
+        <section class="feed-box">
+          <h2>動態</h2>
+          <ol id="feed" class="feed"></ol>
+        </section>
+        <section class="join">
+          <img id="qr" class="qr" alt="加入遊戲的 QR code" />
+          <div>
+            <p class="join-title">掃我加入</p>
+            <p>取個名字就能玩，不用註冊</p>
+            <p id="join-url" class="join-url"></p>
+            <p id="join-warn" class="join-warn" hidden></p>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- 一局結束的時候蓋在整個畫面上的結算 -->
+    <div id="result" class="result" hidden>
+      <div class="result-card">
+        <p id="result-round" class="result-round"></p>
+        <h2 id="result-winner" class="result-winner"></h2>
+        <ol id="result-teams" class="result-teams"></ol>
+        <p class="result-mvp-title">MVP</p>
+        <ol id="result-mvp" class="result-mvp"></ol>
+        <p id="result-bosses" class="result-bosses" hidden></p>
+        <p class="result-next">下一局已經開始了，地圖重新變白</p>
+      </div>
+    </div>
+
+    <script src="/vendor/leaflet/leaflet.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/screen.js"></script>
+  </body>
+</html>
