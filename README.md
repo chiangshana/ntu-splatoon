@@ -9,6 +9,8 @@
 
 地圖用的是 OpenStreetMap 上的台大校總區邊界，地標也都放在 OSM 上的真實位置。
 
+> **只是想玩的話，直接打開 https://ntu-splatoon.onrender.com 就好**（手機、電腦都可以，不用裝任何東西）。大螢幕是 `https://ntu-splatoon.onrender.com/screen.html`。這是免費的雲端主機，15 分鐘沒人用會睡著，打開要等大概 1 分鐘才會醒。詳細見下面「放到雲端主機」。
+
 這份文件前面是給大家看的（怎麼開 demo、怎麼玩、想改數字去哪裡改），後面比較技術，是給要寫前端或改後端的人看的。有問題或想改什麼直接跟我說。每次改了什麼都記在 [CHANGELOG.md](CHANGELOG.md)。想一次看完做到哪、有哪些功能，可以看 [NTU-Splatoon-guide.pdf](NTU-Splatoon-guide.pdf)（進度與功能說明）。它的原稿是 [docs/guide.html](docs/guide.html)，改完跑 `npm run guide` 就會重新印成 PDF。
 
 ## 沒寫過程式的看這裡
@@ -77,6 +79,8 @@
 - `node_modules/`：`npm install` 裝下來的套件，很大，不用管它，也不用傳給別人
 
 ## 最快的方式：一鍵開 demo
+
+只是要玩的話，用上面的固定網址最快。下面是想在自己的電腦上開一份的時候用的（例如沒網路、想自己清掉資料重來）。
 
 ### Windows：用安裝檔
 
@@ -695,7 +699,14 @@ service 遇到不合規則的請求（墨水不夠、技能在冷卻……）就
 
 ## 放到雲端主機
 
-放上雲端之後就有一個**固定的網址**（像 `https://ntu-splatoon.onrender.com`），誰打開、什麼時候打開都能玩，不用有人開著電腦跑 demo。QR code 跟加到手機主畫面的圖示也會一直有效。
+放上雲端之後就有一個**固定的網址**，誰打開、什麼時候打開都能玩，不用有人開著電腦跑 demo。QR code 跟加到手機主畫面的圖示也會一直有效。
+
+12/19 已經放上去了：
+
+- 遊戲：https://ntu-splatoon.onrender.com
+- 大螢幕：https://ntu-splatoon.onrender.com/screen.html
+- 主持人：`https://ntu-splatoon.onrender.com/?admin=主持人密碼`（密碼是在 Render 填的 `ADMIN_KEY`，不要傳出去；要改的話到 Render 那個服務的「Environment」改，改完它會自己重開）
+- 程式放在 GitHub 的私人 repo（`chiangshana/ntu-splatoon`），push 上去 Render 就會自己重新部署
 
 ### 免費的做法：Render + Neon
 
@@ -737,7 +748,9 @@ service 遇到不合規則的請求（墨水不夠、技能在冷卻……）就
 
 `NODE_ENV=production` 的時候沒設 `JWT_SECRET` 跟 `ADMIN_KEY`，後端會直接拒絕開機，不會用開發用的預設密碼。
 
-12/19 我在自己電腦上模擬過 Render 的流程：複製一份乾淨的專案（沒有 `node_modules`）→ 跑建置指令 → 用正式環境的設定開機 → 260 項自動測試跟壓力測試都過。再開機第二次（Render 每次更新都會重開）資料也都還在，記憶體只用了 65 MB 左右（Render 免費的給 512 MB）。
+放上去之後，我用正式網址看過一次：每一頁、地圖資料、大螢幕的 QR code 跟即時連線、手機打開首頁跟加到主畫面都正常。為了不在大家要玩的資料庫裡留下測試資料，那次沒有註冊、噴漆，所以不要在正式網址上跑 `npm run test:e2e`（會多出一堆測試帳號跟分數）。
+
+放上去之前，12/19 我在自己電腦上模擬過 Render 的流程：複製一份乾淨的專案（沒有 `node_modules`）→ 跑建置指令 → 用正式環境的設定開機 → 260 項自動測試跟壓力測試都過。再開機第二次（Render 每次更新都會重開）資料也都還在，記憶體只用了 65 MB 左右（Render 免費的給 512 MB）。
 
 ## 開發的時候怎麼跑
 

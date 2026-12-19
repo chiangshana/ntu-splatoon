@@ -168,7 +168,7 @@
 <h1>一、這是什麼、做到哪了</h1>
 <p>簡單說，就是把台大校園變成一張大畫布。大家分成 4 隊，拿手機在校園裡用漆彈塗真實的建築：一棟要塗 5 層才算佔領，塗滿越多棟、地上留的水花越多，分數就越高。一局 15 分鐘，時間到分數高的那隊贏，然後地圖清空、開下一局。</p>
 <p>最早的玩法是把校園切成格子、走到哪塗到哪（格子版）。組內 12/01 定了規格書 v1.1，改成塗建築，後端做在 <code>NTU Splatoon 3D</code> 這個資料夾，就是這份說明在講的版本。格子玩法也還在，2D 頁可以切換。</p>
-<p>到 12/19 為止，後端照規格書做完了，又多了免密碼進場、角色跟隊友位置、大螢幕、成就跟任務、縮時回放、隊伍標記、加到手機主畫面、新手教學、本局大魔王。3D 版的畫面（<code>/play/</code>）是前端同學在做的；在它接上這些新功能之前，用 2D 的 demo 頁也能把噴漆的玩法整套玩一遍。</p>
+<p>到 12/19 為止，後端照規格書做完了，又多了免密碼進場、角色跟隊友位置、大螢幕、成就跟任務、縮時回放、隊伍標記、加到手機主畫面、新手教學、本局大魔王，也放上雲端主機，有一個誰打開都能玩的固定網址了。3D 版的畫面（<code>/play/</code>）是前端同學在做的；在它接上這些新功能之前，用 2D 的 demo 頁也能把噴漆的玩法整套玩一遍。</p>
 
 <table>
   <thead><tr><th>項目</th><th>狀態</th><th>時間</th><th>說明</th></tr></thead>
@@ -188,6 +188,7 @@
     <tr><td>加到手機主畫面</td><td><span class="badge done">完成</span></td><td>12/19</td><td>像 App 一樣有圖示、全螢幕</td></tr>
     <tr><td>新手教學、2D 頁也能噴漆</td><td><span class="badge done">完成</span></td><td>12/19</td><td>一步一步帶新玩家玩一次</td></tr>
     <tr><td>本局大魔王、主持人挑大魔王</td><td><span class="badge done">完成</span></td><td>12/19</td><td>要塗 15 層、塗滿 +50 分；主持人在網頁上就能挑</td></tr>
+    <tr><td>放上雲端，有固定網址</td><td><span class="badge done">完成</span></td><td>12/19</td><td><code>https://ntu-splatoon.onrender.com</code>，不用有人開著電腦</td></tr>
     <tr><td>3D 版畫面（<code>/play/</code>）接上 12/18 之後的新功能</td><td><span class="badge wip">等前端</span></td><td></td><td>接法都寫在 README 每一節的「給前端的對接」</td></tr>
     <tr><td>格子版 12/01 的兩個修正搬過來</td><td><span class="badge todo">還沒做</span></td><td></td><td>墨水用完不開視野、正式模式只收手機 GPS</td></tr>
     <tr><td>在真的 Windows 電腦上試安裝檔</td><td><span class="badge todo">還沒做</span></td><td></td><td>我只有 Mac，要找用 Windows 的同學幫忙試</td></tr>
@@ -197,7 +198,16 @@
 
 <!-- ================= 二 ================= -->
 <h1>二、怎麼開起來</h1>
-<p>Windows 用安裝檔最簡單，跟裝一般軟體一樣。Mac 用 <code>setup.command</code>，電腦要有 Node.js（22 版以上）。兩種都不用裝資料庫，也不用 Docker。</p>
+<p>現在有兩種玩法：直接打開雲端上的固定網址（最簡單，什麼都不用裝），或是在自己的電腦上開一份 demo（沒網路、或想自己清掉資料重來的時候）。自己開的話，Windows 用安裝檔最簡單，跟裝一般軟體一樣；Mac 用 <code>setup.command</code>，電腦要有 Node.js（22 版以上）。兩種都不用裝資料庫，也不用 Docker。</p>
+
+<h2>最簡單：直接打開固定網址</h2>
+<div class="tip" style="font-size:12pt;text-align:center"><b>https://ntu-splatoon.onrender.com</b></div>
+<ul>
+  <li>12/19 起放在雲端主機上，手機、電腦打開就能玩，什麼都不用裝，也不用有人的電腦開著。是 https，手機 GPS、加到主畫面都能用，圖示加一次就一直能用。</li>
+  <li>大螢幕：<code>https://ntu-splatoon.onrender.com/screen.html</code>（QR code 會指到這個網址）。主持人：後面加 <code>/?admin=主持人密碼</code>，密碼問負責架網站的人，<b>不要傳給別人</b>。</li>
+  <li>大家玩的是同一局、同一份資料，誰在哪裡打開都一樣。自己開的 demo 就只有連到那台電腦的人在一起。</li>
+  <li>免費方案 <b>15 分鐘沒人用會睡著</b>，下一個人打開要等大概 1 分鐘（會看到 Render 的等待畫面、或一直在載入，不是壞掉）。上台 demo 前自己先打開一次。</li>
+</ul>
 
 <h2>Windows：用安裝檔</h2>
 <ol>
@@ -429,7 +439,7 @@
 <ul>
   <li>Android（Chrome）：遊戲最上面那條有「📲 加到主畫面」，按下去再按「安裝」。</li>
   <li>iPhone、iPad：按「📲 加到主畫面」會跳出教學，照著按瀏覽器的「分享」→「加入主畫面」。iPhone 從主畫面打開的時候記不得瀏覽器裡的角色，想留著角色的話先設密碼。</li>
-  <li>一定要 https 的網址手機才肯裝，所以要用手機版（setup 選 2）。手機版網址每次換，圖示只有那一次能用。</li>
+  <li>一定要 https 的網址手機才肯裝。用固定網址（<code>https://ntu-splatoon.onrender.com</code>）最好，加一次就一直能用；手機版 demo（setup 選 2）的網址每次換，圖示只有那一次能用。</li>
 </ul>
 
 <h2>2D demo 頁怎麼操作</h2>
@@ -444,7 +454,7 @@
 <!-- ================= 四 ================= -->
 <h1>四、主持人跟大螢幕</h1>
 <h2>主持人</h2>
-<p>開 demo 的時候終端機會印一個後面帶 <code>?admin=…</code> 的網址，用它打開的就是主持人。自動打開的瀏覽器就是這個網址；手機版另外有一個 https 的主持人網址。打開之後網址列上的密碼會自己消失（存在那個分頁裡），分享螢幕的時候不會被看到。</p>
+<p>開 demo 的時候終端機會印一個後面帶 <code>?admin=…</code> 的網址，用它打開的就是主持人。自動打開的瀏覽器就是這個網址；手機版另外有一個 https 的主持人網址。雲端的固定網址是 <code>https://ntu-splatoon.onrender.com/?admin=主持人密碼</code>。打開之後網址列上的密碼會自己消失（存在那個分頁裡），分享螢幕的時候不會被看到。</p>
 <figure><img src="img/2d-host.jpg" alt="主持人打開的 2D 頁" /><figcaption>主持人打開的 2D 頁：右邊上面是「🎤 主持人」那塊，下面是「👹 本局大魔王」清單</figcaption></figure>
 <ol>
   <li>「下一局的大魔王」選一個：<b>隨機挑</b>（預設）、<b>我來選</b>（跑出兩個下拉選單，能當大魔王的 59 棟照筆畫排）、<b>不要</b>（下一局沒有大魔王）。</li>
@@ -452,7 +462,7 @@
 </ol>
 <ul>
   <li>選「我來選」卻一個都沒選，按結束的時候會叫你先選；兩個選一樣的就只算一隻。</li>
-  <li>demo 的主持人密碼存在 <code>.data/admin-key</code>，第一次開 demo 隨機產生，之後都一樣；清掉 demo 資料（選 3）會換一組新的。自己開發的時候是 <code>.env</code> 的 <code>ADMIN_KEY</code>，沒設就是 <code>dev-admin</code>，正式上線一定要設，不然後端不給開。</li>
+  <li>demo 的主持人密碼存在 <code>.data/admin-key</code>，第一次開 demo 隨機產生，之後都一樣；清掉 demo 資料（選 3）會換一組新的。自己開發的時候是 <code>.env</code> 的 <code>ADMIN_KEY</code>，沒設就是 <code>dev-admin</code>，正式上線一定要設，不然後端不給開。雲端上的密碼在 Render 那個服務的「Environment」裡改，改完它會自己重開。</li>
   <li>主持人網址不要傳給別人，拿到的人都能結束這一局。</li>
   <li>不想要每局固定 15 分鐘的話，把 <code>config.ts</code> 的 <code>roundMinutes</code> 改成 0，就變成不限時間，只能主持人手動結束。</li>
   <li>用指令也可以（Mac 終端機的寫法，<code>rel_14045849</code> 是總圖；指令可以指定任何一棟，不一定要在選單裡）：</li>
@@ -462,9 +472,9 @@
 <h2>大螢幕（投影用）</h2>
 <figure><img src="img/screen.jpg" alt="大螢幕" /><figcaption>大螢幕（<code>/screen.html</code>）：左邊校園地圖，左下角大魔王跟任務，右邊分數、動態、QR code</figcaption></figure>
 <ul>
-  <li>用終端機印的「大螢幕」網址開（後面是 <code>/screen.html</code>）。左邊是校園地圖，建築照隊伍顏色塗，塗越多層越濃；右邊是各隊分數的長條、即時動態、這局的倒數。</li>
+  <li>用 <code>https://ntu-splatoon.onrender.com/screen.html</code> 開，或是自己開 demo 的時候終端機印的「大螢幕」網址（後面是 <code>/screen.html</code>）。左邊是校園地圖，建築照隊伍顏色塗，塗越多層越濃；右邊是各隊分數的長條、即時動態、這局的倒數。</li>
   <li>地圖左下角是這局的大魔王（誰的、塗到幾層）跟本局任務（幾個人完成了）。有人打倒大魔王的時候，地圖上面會跳出大字。</li>
-  <li>右下角有 QR code，台下的人手機一掃就打開遊戲，取個名字就加入了。不要用 <code>localhost</code> 開大螢幕，不然 QR code 別人掃了連不到（畫面上會提醒）。要 4G 也連得到就用手機版的 https 網址開。</li>
+  <li>右下角有 QR code，台下的人手機一掃就打開遊戲，取個名字就加入了。不要用 <code>localhost</code> 開大螢幕，不然 QR code 別人掃了連不到（畫面上會提醒）。用固定網址開的話，台下的人用 4G 掃也連得到。</li>
   <li>一局結束先播縮時回放（整局快轉成 20 秒），播完再蓋一張大大的結算：誰贏、每隊幾分、MVP、大魔王最後是誰的。</li>
   <li><code>/screen.html?replay=3</code> 可以重播第 3 局（demo 前可以先練習）；<code>/screen.html?join=網址</code> 可以指定 QR code 的網址。</li>
   <li>大螢幕不用登入，只收得到大家都看得到的東西，看不到任何一隊的隊友位置、隊伍標記、迷霧、交易。</li>
@@ -628,7 +638,8 @@
 <ul>
   <li><code>scripts/demo.ts</code> 依序做：檢查 port、開內建的 PostgreSQL（port 54329，資料在 <code>.data/</code>）、建資料表（新的欄位會自己補上）、放初始資料、開後端，最後印網址、開瀏覽器。用「複製新檔案到 app 資料夾」更新的人，開機時會自己重新產生 Prisma 的程式。</li>
   <li>手機版多做幾件事：下載固定版本的 cloudflared、開臨時通道（走 HTTP/2，不走比較容易被擋的 QUIC）、確認真的連得到，才把網址跟 QR code 印出來。</li>
-  <li>放到雲端主機：建置用 <code>npm ci --include=dev &amp;&amp; npm run build</code>，開機用 <code>npm run start:cloud</code>，健康檢查看 <code>/health</code>。環境變數要設 <code>DATABASE_URL</code>、<code>JWT_SECRET</code>、<code>ADMIN_KEY</code>、<code>NODE_ENV=production</code>。</li>
+  <li>雲端主機：現在放在 Render（後端，免費方案、新加坡）加 Neon（資料庫，免費的 PostgreSQL，Render 免費的資料庫 30 天就會被刪掉）。設定寫在專案的 <code>render.yaml</code>，步驟在 README 的「放到雲端主機」。程式放在 GitHub 的私人 repo，一更新 Render 就會自己重新部署。</li>
+  <li>換別家主機的話：建置用 <code>npm ci --include=dev &amp;&amp; npm run build</code>，開機用 <code>npm run start:cloud</code>，健康檢查看 <code>/health</code>。環境變數要設 <code>DATABASE_URL</code>、<code>JWT_SECRET</code>、<code>ADMIN_KEY</code>、<code>NODE_ENV=production</code>。</li>
   <li>雲端主機只能開 1 台：一局的計時、即時連線、擋亂試密碼、隊伍標記都記在那一台的記憶體裡，開兩台的話大家會看到不一樣的東西。前端的 <code>/play/</code> 放進 <code>public/</code> 一起上去，就不用處理跨網域。</li>
 </ul>
 
@@ -751,7 +762,7 @@
 
 <!-- ================= 九 ================= -->
 <h1>九、測過哪些東西</h1>
-<p>12/19 全部重跑了一次：單元測試 174 個、端到端 260 個檢查都過，壓力測試沒有 500。打包好的安裝檔用一樣的方法在 Mac 上裝一份來跑，也是 260 個都過；透過手機版的 https 網址也整套跑過一次。還沒測到的是真的 Windows 電腦，跟拿真的手機在校園實地玩。</p>
+<p>12/19 全部重跑了一次：單元測試 174 個、端到端 260 個檢查都過，壓力測試沒有 500。打包好的安裝檔用一樣的方法在 Mac 上裝一份來跑，也是 260 個都過；透過手機版的 https 網址也整套跑過一次。正式網址只看不寫（免得大家要玩的資料庫裡有測試資料），整套流程是先在自己電腦上照雲端的做法跑的。還沒測到的是真的 Windows 電腦，跟拿真的手機在校園實地玩。</p>
 <table>
   <thead><tr><th>測什麼</th><th>怎麼測</th><th>結果</th><th>日期</th></tr></thead>
   <tbody>
@@ -759,6 +770,7 @@
   <tr><td>端到端：幾個玩家把整個遊戲走一遍（規格書第 9 節的聯合驗收也在裡面）</td><td><code>scripts/smoke.ts</code>，真的去叫 API 跟 Socket.IO</td><td>260 個檢查全過</td><td>12/19</td></tr>
     <tr><td>壓力：好幾個人同時對同一棟噴、丟水彈</td><td><code>scripts/stress.ts</code></td><td>沒有 500，建築層數都合理</td><td>12/19</td></tr>
     <tr><td>手機版網址</td><td>真的開 Cloudflare 通道，透過 https 跑端到端；模擬一支 iPhone 從大螢幕 QR code、取名字、GPS 到噴漆</td><td>260 個全過；GPS、加到主畫面、噴漆都正常</td><td>12/19</td></tr>
+    <tr><td>雲端（Render + Neon）</td><td>自己電腦照 Render 的做法建置、用正式環境開機跑端到端；正式網址只看不寫（每一頁、QR code、即時連線、手機首頁）</td><td>260 個全過；沒設密碼會拒絕開機；正式網址都正常</td><td>12/19</td></tr>
     <tr><td>打包好的安裝檔</td><td>用一樣的做法裝一份 Mac 版的跑端到端</td><td>260 個全過，套件沒有少</td><td>12/19</td></tr>
     <tr><td>主持人挑大魔王</td><td>Chrome 實際操作：三種選法、按取消、沒選就按、一般人看不到、手機排版</td><td>都對</td><td>12/19</td></tr>
     <tr><td>本局大魔王</td><td>2D 頁跟大螢幕一起開，兩個人接力打到 15 層</td><td>加 50 分、跳大字、結算、回放都對</td><td>12/19</td></tr>
@@ -766,7 +778,6 @@
     <tr><td>舊資料升級</td><td>拿舊版的資料庫開新版</td><td>自動升級，舊帳號登得進去，教學不會突然跳出來</td><td>12/19</td></tr>
     <tr><td>加到主畫面、隊伍標記</td><td>Chrome 實際操作；兩個同隊的頁面互標</td><td>都對</td><td>12/19</td></tr>
     <tr><td>縮時回放</td><td>四個人同時打同一棟，播完對照畫布</td><td>每一棟都一模一樣</td><td>12/18</td></tr>
-    <tr><td>正式環境的開機</td><td><code>NODE_ENV=production</code>、<code>npm run build</code>、<code>start:cloud</code></td><td>沒設密碼會拒絕開機；設好之後都正常</td><td>12/18</td></tr>
     <tr><td>安裝檔、<code>setup.bat</code> 在 Windows 上</td><td>還沒測</td><td>我只有 Mac，要找同學試</td><td></td></tr>
   </tbody>
 </table>
@@ -780,11 +791,12 @@
 
 <!-- ================= 十 ================= -->
 <h1>十、每次更新做了什麼</h1>
-<p>從 11/04 寫第一版 README 到 12/19，一共更新了 23 次，細節都記在專案裡的 <code>CHANGELOG.md</code>。</p>
+<p>從 11/04 寫第一版 README 到 12/19，一共更新了 24 次，細節都記在專案裡的 <code>CHANGELOG.md</code>。</p>
 <table>
   <thead><tr><th>日期</th><th>做了什麼</th><th>重點</th></tr></thead>
   <tbody>
-    <tr><td class="nowrap">12/19</td><td>這份說明改成 3D 版</td><td>原稿放進專案（<code>docs/guide.html</code>），<code>npm run guide</code> 就能重做</td></tr>
+    <tr><td class="nowrap">12/19</td><td>放上雲端，有固定網址</td><td>Render + Neon 免費方案（<code>render.yaml</code>）；程式放上 GitHub 的私人 repo</td></tr>
+    <tr><td>12/19</td><td>這份說明改成 3D 版</td><td>原稿放進專案（<code>docs/guide.html</code>），<code>npm run guide</code> 就能重做</td></tr>
     <tr><td>12/19</td><td>主持人在網頁上挑大魔王</td><td>隨機挑、我來選、不要；重做安裝檔跟 zip，手機版網址整套測過</td></tr>
     <tr><td>12/19</td><td>本局大魔王</td><td>每局 2 棟、15 層、+50 分；大螢幕卡片跟大字；成就「打倒大魔王」</td></tr>
     <tr><td>12/19</td><td>新手教學、2D 頁也能噴漆</td><td>5 步要真的做到；2D 頁切成噴漆就能玩 3D 畫布</td></tr>
@@ -815,11 +827,12 @@
 <h1>十一、還有哪些限制、還沒做的</h1>
 <h2>現在的限制</h2>
 <ul>
-  <li>demo 是跑在某一台筆電上，筆電一關大家就不能玩；手機版的網址每次都不一樣。要固定網址、24 小時開著，就要放到雲端主機（設定在第六節，12/09 預演放過一次）。</li>
+  <li>固定網址用的是免費方案：15 分鐘沒人用會睡著，下一個人要等大概 1 分鐘。資料庫 0.5 GB、每個月有固定的運算時間，上課、demo 這樣用夠了；想一直醒著要升級（每個月 7 美金左右）。</li>
+  <li>自己開的 demo 是跑在某一台筆電上，筆電一關就不能玩；手機版的網址每次都不一樣。</li>
   <li>Cloudflare 的臨時通道本來就是給測試用的，同時幾百個請求會被限制。學校 Wi-Fi 會不會擋通道、擋裝置互連，要實際在學校開一次才知道。</li>
-  <li>拿到網址的人都進得來，沒有「只有我們班的人」這種限制，目前只有擋亂試密碼。</li>
+  <li>拿到網址的人都進得來，沒有「只有我們班的人」這種限制，目前只有擋亂試密碼。固定網址一直開著，傳出去就收不回來。</li>
   <li>現在是教室模式（<code>allowDemoFreePaint: true</code>）：點地圖就能噴、不檢查 GPS 跟射程。去戶外真的玩記得改成 <code>false</code>。</li>
-  <li>隊伍標記、密碼錯太多次的紀錄只存在記憶體，後端重開就沒了。</li>
+  <li>隊伍標記、密碼錯太多次的紀錄只存在記憶體，後端重開就沒了（雲端每次更新程式也會重開）。</li>
   <li>手機螢幕暗掉或切到別的 App，瀏覽器就拿不到 GPS。iPhone 從主畫面打開記不得瀏覽器裡的角色（要先設密碼）。</li>
   <li>2D 頁要切到噴漆才看得到大魔王打到幾層（不然要多下載 300 多 KB 的建築資料）。</li>
   <li>底圖直接用 OSM 的圖磚伺服器，試玩的人數應該沒問題，很多人同時用的話要換掉。</li>
@@ -836,7 +849,7 @@
 <ul>
   <li>遊戲數字：大魔王 15 層、50 分，墨水、冷卻、一局多久，都等試玩完再調。</li>
   <li>401 棟建築裡有 75 個沒名字的棚架、雨遮，要不要拿掉。</li>
-  <li>雲端主機用哪一家、誰出錢；要不要加一個全班共用的通關密碼。</li>
+  <li>免費方案會睡著，要不要升級、誰出錢；要不要加一個全班共用的通關密碼（固定網址傳出去就收不回來）。</li>
 </ul>
 
 <!-- ================= 十二 ================= -->
@@ -854,15 +867,16 @@
     <tr><td>「3000 這個 port 已經有人在用了」</td><td>demo 已經開著，或別的程式用了 3000</td><td>先到那個終端機按 Ctrl+C 關掉舊的，或用 <code>PORT=3001 npm run demo</code></td></tr>
     <tr><td>同學用 192.168 開頭的網址連不進來</td><td>不在同一個 Wi-Fi、學校 Wi-Fi 擋裝置互連，或 node 連網路的時候按了拒絕</td><td>改用手機熱點，或直接用手機版（選 2）</td></tr>
     <tr><td>「通道沒開成功」或「Cloudflare 的通道斷掉了」</td><td>網路擋了 Cloudflare，或網路斷了一下</td><td>demo 還是開著；Ctrl+C 再選一次 2，網址會換新的，要重新傳給大家</td></tr>
-    <tr><td>手機版網址打不開</td><td>demo 已經關了，或是舊的網址</td><td>網址每次開都會換，用終端機最新印的那個</td></tr>
+    <tr><td>固定網址打開一直在載入，或是看到 Render 的等待畫面</td><td>免費方案 15 分鐘沒人用會睡著</td><td>等大概 1 分鐘就好；上台前自己先打開一次</td></tr>
+    <tr><td>手機版網址打不開</td><td>demo 已經關了，或是舊的網址</td><td>網址每次開都會換，用終端機最新印的那個；或是直接用固定網址</td></tr>
     <tr><td>手機按 GPS 說只有 https 才給定位</td><td>用的是 192.168 開頭的 http 網址</td><td>改用手機版的 https 網址</td></tr>
     <tr><td>「你沒有允許這個網頁用定位」</td><td>定位權限按了拒絕</td><td>到瀏覽器或手機的隱私權設定把定位打開，再按一次 GPS</td></tr>
-    <tr><td>主畫面的圖示打開說「連不上伺服器」</td><td>那是上一次 demo 的網址，已經失效了</td><td>刪掉舊的圖示，用這次的網址重新加</td></tr>
+    <tr><td>主畫面的圖示打開說「連不上伺服器」</td><td>那是上一次 demo 的網址，已經失效了</td><td>刪掉舊的圖示，用固定網址重新加，之後就不會再失效</td></tr>
     <tr><td>iPhone 從主畫面打開變成一個新的人</td><td>iPhone 主畫面跟瀏覽器分開記東西</td><td>先在瀏覽器設密碼，從主畫面打開之後用「我設過密碼，用密碼登入」</td></tr>
     <tr><td>噴了那棟卻沒變色</td><td>同一個人連打同一棟、自己隊已經塗滿、或別隊剛塗滿還在保護期</td><td>看畫面的提示：換一棟、找隊友接力，或等 10 秒</td></tr>
     <tr><td>大螢幕寫「這是這台電腦自己的網址」</td><td>大螢幕用 localhost 開的，QR code 別人掃了連不到</td><td>用終端機印的 Wi-Fi 網址或手機版網址打開大螢幕</td></tr>
     <tr><td>主持人那塊沒出現</td><td>不是用帶 <code>?admin=…</code> 的網址開的</td><td>用終端機印的主持人網址開（自動打開的瀏覽器就是）</td></tr>
-    <tr><td>別人也看得到主持人那塊</td><td>主持人網址被傳出去了</td><td>刪掉 <code>.data/admin-key</code> 再重開 demo 就會換一組</td></tr>
+    <tr><td>別人也看得到主持人那塊</td><td>主持人網址被傳出去了</td><td>自己開的 demo：刪掉 <code>.data/admin-key</code> 再重開就會換一組；雲端：到 Render 改 <code>ADMIN_KEY</code></td></tr>
     <tr><td>「密碼錯太多次了」</td><td>5 分鐘內錯了 5 次</td><td>等訊息說的分鐘數。真的忘記密碼的話只能換一個名字重新進場</td></tr>
     <tr><td>改了地標或地圖大小卻沒變</td><td>seed 會跳過已經有的地標跟格子</td><td>點 setup 選 3，清掉資料重來</td></tr>
   </tbody>

@@ -2,15 +2,19 @@
 
 後端每次改了什麼都記在這裡，最新的在最上面。
 
-## 2026-12-19：準備放上雲端（固定的網址）
+## 2026-12-19：放上雲端，有固定網址了
 
-手機版 demo 的網址每次開都不一樣，而且要有人的電腦一直開著。這次準備好放到雲端主機，放上去之後網址就固定了，誰打開都能玩。
+手機版 demo 的網址每次開都不一樣，而且要有人的電腦一直開著。這次放到雲端主機，網址固定了，誰打開都能玩：
+
+- 遊戲：https://ntu-splatoon.onrender.com
+- 大螢幕：https://ntu-splatoon.onrender.com/screen.html
+- 主持人：網址後面加 `/?admin=主持人密碼`（密碼是在 Render 填的 `ADMIN_KEY`）
 
 加了什麼：
 
 - `render.yaml`：Render 的設定。在 Render 選「Blueprint」、選這個 repo 就會照它開好：免費方案、新加坡、建置跟開機指令、健康檢查、`NODE_ENV=production`、`JWT_SECRET` 自己產生，`DATABASE_URL` 跟 `ADMIN_KEY` 開的時候在畫面上填
 - 資料庫用 Neon 的免費 PostgreSQL（Render 免費的資料庫 30 天就會被刪掉）
-- 專案資料夾變成 git repo（準備放上 GitHub 的私人 repo）。`.gitignore` 本來就排除了 `node_modules`、`.data`、`.env`、`release`、`build`，我也查過要放上去的檔案裡沒有密碼跟個人資料。`npm run share` 跟 `npm run build:win` 本來就不會把 `.git` 包進去
+- 專案資料夾變成 git repo，放上 GitHub 的私人 repo（`chiangshana/ntu-splatoon`），push 上去 Render 就會自己重新部署。`.gitignore` 本來就排除了 `node_modules`、`.data`、`.env`、`release`、`build`，我也查過要放上去的檔案裡沒有密碼跟個人資料。`npm run share` 跟 `npm run build:win` 本來就不會把 `.git` 包進去
 - README 的「放到雲端主機」改寫成 Render + Neon 的步驟，還有免費方案要注意的地方（15 分鐘沒人用會睡著，下一個人要等大概 1 分鐘）
 
 測試：
@@ -19,10 +23,20 @@
 - 第二次開機（Render 每次更新都會重開）：沒有新的資料表要建，初始資料重跑沒問題，上一次的資料都還在
 - 主持人密碼錯的時候 `/admin/round/end` 回 401；記憶體大概 65 MB（Render 免費的給 512 MB）
 - 測完把測試用的資料庫跟複製的專案都刪了
+- 放上去之後用正式網址看過（只看不寫，不註冊、不噴漆，免得大家要玩的資料庫裡有測試資料）：首頁、大螢幕、地圖跟建築資料、大魔王選單、加到主畫面要的檔案都回 200；第 1 局自己開始了，有 2 隻大魔王；大螢幕的 QR code 指到固定網址，即時連線（websocket）連得上；模擬 iPhone 打開首頁，https、Service Worker 都正常，一般人看不到主持人那塊，畫面沒有超出去
+- 大螢幕會去問一次 `/play/index.html`，回 404 是正常的（還沒有 3D 版，就讓 QR code 指到 2D 頁）
 
-還沒做：
+順便改的：
 
-- 還沒真的放上去：要先登入 GitHub、開 Neon 跟 Render 的帳號（要本人登入），放上去之後再補真正的網址、再測一次
+- 說明 PDF（`docs/guide.html`）加了固定網址：第二節最前面多一段「最簡單：直接打開固定網址」，主持人、大螢幕、加到主畫面、限制、遇到問題那些地方也都補上了；更新次數改成 24 次
+- README 最上面、「最快的方式」也放了固定網址
+- 重做安裝檔跟 zip（裡面的 PDF 是新的）
+
+要注意：
+
+- 免費方案 15 分鐘沒人用會睡著，下一個人打開要等大概 1 分鐘，上台 demo 前自己先打開一次
+- `allowDemoFreePaint` 還是 `true`，拿到網址的人在哪裡都能點地圖噴。去戶外真的玩之前要改成 `false`，再 push 上去
+- 不要在正式網址上跑 `npm run test:e2e`，會多出一堆測試帳號跟分數
 
 ## 2026-12-19：進度與功能說明（PDF）改成 3D 版
 
