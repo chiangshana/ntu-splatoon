@@ -1530,7 +1530,7 @@ async function endRoundNow() {
     log("選了「我來選」但還沒挑大魔王，至少挑一棟；不想要大魔王的話選「不要」", "error");
     return;
   }
-  if (!confirm(`確定要現在結束第 ${state.round.id} 局嗎？會直接結算，然後地圖清空、開下一局\n\n${next.text}`)) return;
+  if (!confirm(`確定要現在結束第 ${state.round.id} 局、馬上開新的一局嗎？會先結算，然後地圖清空、重新開始倒數\n\n${next.text}`)) return;
   try {
     // 帶上要結束第幾局，不小心按兩次也只會結束這一局
     const body = { roundId: state.round.id };
@@ -1697,20 +1697,30 @@ async function submitOnce(form, work) {
   }
 }
 
-// 「開始玩」：取個名字就進場，不用密碼
+// 「開始玩」：名字（先幫你取好了）＋密碼（可填可不填）就進場
+// 有填密碼的話：新名字就是註冊順便設好密碼，設過密碼的名字就是登回去（後端 POST /auth/guest 會分辨）
 $("guest-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const form = new FormData(e.currentTarget);
+  const password = String(form.get("password") ?? "");
   $("guest-error").textContent = "";
   submitOnce(e.currentTarget, async () => {
     try {
-      const r = await api("POST", "/auth/guest", { nickname: form.get("nickname"), teamId: form.get("teamId") });
+      const body = { nickname: form.get("nickname"), teamId: form.get("teamId") };
+      if (password) body.password = password;
+      const r = await api("POST", "/auth/guest", body);
       state.token = r.token;
       saveToken(r.token);
+      $("guest-password").value = ""; // 密碼不要留在畫面上
       await enterGame();
-      log(`歡迎加入${teamName(r.player.teamId)}，${r.player.nickname}！想換裝置也能玩的話，記得按上面的「設密碼」`, "good");
+      if (!r.created) log(`歡迎回來，${r.player.nickname}！`, "good");
+      else if (r.player.hasPassword) log(`歡迎加入${teamName(r.player.teamId)}，${r.player.nickname}！密碼設好了，換手機也能用名字跟密碼登回來`, "good");
+      else log(`歡迎加入${teamName(r.player.teamId)}，${r.player.nickname}！想換裝置也能玩的話，記得按上面的「設密碼」`, "good");
     } catch (err) {
-      $("guest-error").textContent = err.message;
+      $("guest-error").textContent =
+        err.code === "NICKNAME_TAKEN" && !password
+          ? "這個名字已經有人用了。如果是你自己設過密碼的名字，把密碼填上就能登回去；不然按「🎲 換一個」"
+          : err.message;
     }
   });
 });

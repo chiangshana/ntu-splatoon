@@ -15,10 +15,12 @@ export const loginSchema = z.object({
   teamId: z.string().optional(), // 第一次登入（等於註冊）才需要；填 "random" 就是隨機分派（挑人最少的那隊）
 });
 
-// 免密碼進場：只要名字，連名字都可以不給（後端幫你取一個）
+// 進場：名字可以不給（後端幫你取一個），密碼可填可不填
 export const guestSchema = z.object({
   nickname: z.string().trim().max(20).optional(), // 沒給、或是空白，就用後端取的預設名字
   teamId: z.string().optional(), // 沒給、或是 "random"，就是隨機分派
+  // 有填的話至少 4 個字；空字串當作沒填（表單的密碼欄空著送出來就是空字串）
+  password: z.union([z.literal(""), z.string().min(4).max(100)]).optional(),
 });
 
 // 設定密碼（綁定帳號），之後換手機也能用「名字 + 密碼」登入

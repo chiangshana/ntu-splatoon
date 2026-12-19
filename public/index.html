@@ -54,7 +54,8 @@
             </div>
             <div id="next-boss-picks" class="next-boss-picks" hidden></div>
           </fieldset>
-          <button id="end-round" class="end-round" type="button">⏭ 現在結束這一局</button>
+          <button id="end-round" class="end-round" type="button">⏭ 結束這一局，馬上開新的一局</button>
+          <p class="note">不用等這局時間到。要開始拍、或大家都準備好的時候按：會先結算這一局，然後地圖清空、重新開始倒數。</p>
         </section>
         <section id="paint-section" hidden>
           <h2>點地圖的時候</h2>
@@ -116,17 +117,21 @@
       </aside>
     </main>
 
-    <!-- 進場畫面：平常是「取個名字就玩」，下面可以切到「用密碼登入」 -->
+    <!-- 進場畫面：名字先幫你取好、密碼可填可不填；下面也可以切到「用密碼登入」 -->
     <div id="login" class="overlay" hidden>
       <form id="guest-form" class="card">
         <h1>NTU Splatoon</h1>
-        <p>取個名字就能開始玩，不用註冊。這台裝置會記住你，下次打開直接進遊戲。</p>
+        <p>名字已經幫你取好了，直接按「開始玩」就好，不用註冊。這台裝置會記住你，下次打開直接進遊戲。</p>
         <label>你的名字
           <span class="name-row">
             <input name="nickname" id="guest-name" required maxlength="20" autocomplete="off" />
             <button type="button" id="reroll" class="ghost" title="換一個隨機的名字">🎲 換一個</button>
           </span>
         </label>
+        <label>密碼（可填可不填）
+          <input name="password" id="guest-password" type="password" minlength="4" maxlength="100" autocomplete="current-password" placeholder="不填也能玩" />
+        </label>
+        <p class="small">填了密碼（至少 4 個字），換手機也能用「名字＋密碼」登回同一個角色；設過密碼的人，打一樣的名字跟密碼就會登回去。不填也沒關係，之後在遊戲裡按「🔒 設密碼」也可以。</p>
         <label>隊伍<select name="teamId" id="team-select"></select></label>
         <button type="submit">開始玩</button>
         <p id="guest-error" class="error"></p>

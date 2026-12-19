@@ -672,6 +672,28 @@ async function main() {
   const r1 = await api("POST", "/auth/login", null, { nickname: "erin", password: "pass1234", teamId: "random" });
   check("/auth/login 註冊的時候隊伍也可以選 random", r1.status === 201 && joinable.some((t: any) => t.id === r1.json?.player?.teamId), r1);
 
+  // 進場畫面的密碼可填可不填（POST /auth/guest 帶 password）
+  const PW_TEAM: string = joinable[1].id;
+  const gp1 = await api("POST", "/auth/guest", null, { nickname: "有密碼的新玩家", teamId: PW_TEAM, password: "pw1234" });
+  check("進場的時候填密碼：新名字 → 201，帳號直接有密碼", gp1.status === 201 && gp1.json?.created === true && gp1.json?.player?.hasPassword === true && gp1.json.player.teamId === PW_TEAM, gp1);
+  const gp2 = await api("POST", "/auth/login", null, { nickname: "有密碼的新玩家", password: "pw1234" });
+  check("進場時設的密碼，/auth/login 登得進去，是同一個角色", gp2.status === 200 && gp2.json?.player?.id === gp1.json?.player?.id, gp2);
+  const gp3 = await api("POST", "/auth/guest", null, { nickname: "有密碼的新玩家", teamId: joinable[0].id, password: "pw1234" });
+  check("同一個名字＋對的密碼再進場一次 → 200 登回同一個角色，隊伍不會被改掉", gp3.status === 200 && gp3.json?.created === false && gp3.json?.player?.id === gp1.json?.player?.id && gp3.json.player.teamId === PW_TEAM, gp3);
+  const gp4 = await api("POST", "/auth/guest", null, { nickname: "有密碼的新玩家", password: "wrong-pw" });
+  check("名字對、密碼錯 → 401 WRONG_PASSWORD，不會開新帳號", gp4.status === 401 && gp4.json?.error?.code === "WRONG_PASSWORD", gp4);
+  const gp5 = await api("POST", "/auth/guest", null, { nickname: "有密碼的新玩家" });
+  check("設過密碼的名字不填密碼進場 → 409 NICKNAME_TAKEN", gp5.status === 409 && gp5.json?.error?.code === "NICKNAME_TAKEN", gp5);
+  const gp6 = await api("POST", "/auth/guest", null, { nickname: "測試隊友的浣熊二號", teamId: PW_TEAM });
+  const gp7 = await api("POST", "/auth/guest", null, { nickname: "測試隊友的浣熊二號", password: "pw1234" });
+  check("跟沒設密碼的訪客撞名，填密碼也登不進去 → 409 NICKNAME_TAKEN", gp6.status === 201 && gp7.status === 409 && gp7.json?.error?.code === "NICKNAME_TAKEN", { gp6, gp7 });
+  const gp8 = await api("POST", "/auth/guest", null, { teamId: PW_TEAM, password: "pw5678" });
+  check("不給名字、只填密碼：後端取名字，帳號有密碼", gp8.status === 201 && gp8.json?.player?.nickname?.length > 0 && gp8.json.player.hasPassword === true, gp8);
+  const gp9 = await api("POST", "/auth/guest", null, { nickname: "密碼空白的玩家", teamId: PW_TEAM, password: "" });
+  check("密碼欄空著送出來（空字串）當作沒填", gp9.status === 201 && gp9.json?.player?.hasPassword === false, gp9);
+  const gp10 = await api("POST", "/auth/guest", null, { nickname: "密碼太短的玩家", password: "abc" });
+  check("密碼不到 4 個字 → BAD_REQUEST", gp10.status === 400 && gp10.json?.error?.code === "BAD_REQUEST", gp10);
+
   // ---- 角色跟隊友位置 ----
   const av = await api("GET", "/avatars");
   check("GET /avatars 有 24 種角色，每個都有 id、中文名字、emoji", av.json?.avatars?.length === 24 && av.json.avatars.every((a: any) => a.id && a.name && a.emoji), av.json);

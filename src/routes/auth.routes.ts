@@ -10,9 +10,11 @@ authRoutes.get("/name", async (_req, res) => {
   res.json({ nickname: await suggestNickname() });
 });
 
-// POST /auth/guest：免密碼進場，給名字（可以不給）跟隊伍（可以不給），回 201 跟 token
+// POST /auth/guest：進場，給名字（可以不給）、隊伍（可以不給）、密碼（可填可不填），回 token
+// 開了新帳號回 201；有填密碼、而且是登回自己本來的帳號的話回 200
 authRoutes.post("/guest", async (req, res) => {
-  res.status(201).json(await guestLogin(guestSchema.parse(req.body ?? {})));
+  const result = await guestLogin(guestSchema.parse(req.body ?? {}));
+  res.status(result.created ? 201 : 200).json(result);
 });
 
 // POST /auth/login：名字 + 密碼登入，第一次登入就是註冊。註冊回 201、登入回 200

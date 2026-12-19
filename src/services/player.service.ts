@@ -72,21 +72,26 @@ export async function login(input: { nickname: string; password: string; teamId?
 }
 
 /**
- * POST /auth/guest：免密碼進場，取個名字就能玩
+ * POST /auth/guest：進場，取個名字就能玩，密碼可填可不填
  * 沒給名字就用後端取的預設名字；沒給隊伍就隨機分派（挑人最少的那隊）
- * 每次叫都是開一個新帳號，所以前端要把 token 存好，下次直接用，不要每次都叫這個
+ * 沒填密碼：每次叫都是開一個新帳號，所以前端要把 token 存好，下次直接用，不要每次都叫這個
+ * 有填密碼：跟 /auth/login 一樣。名字沒人用就是註冊（順便設好密碼），已經設過密碼的名字就是登回去（隊伍不會變）
  */
-export async function guestLogin(input: { nickname?: string; teamId?: string }) {
-  const team = await teamForNewPlayer(input.teamId);
+export async function guestLogin(input: { nickname?: string; teamId?: string; password?: string }) {
   const chosen = input.nickname?.trim();
+  const password = input.password || undefined; // 空字串當作沒填
+  if (password && chosen) return login({ nickname: chosen, password, teamId: input.teamId ?? "random" });
+
+  const team = await teamForNewPlayer(input.teamId);
+  const hash = password ? await hashPassword(password) : null;
   if (chosen) {
-    const player = await createPlayer(chosen, null, team.id);
+    const player = await createPlayer(chosen, hash, team.id);
     return { created: true, token: signToken(player.id), player: playerView(player) };
   }
   // 後端幫忙取名字。兩個人剛好同時拿到同一個名字的話，後到的換一個再試
   for (let attempt = 1; ; attempt++) {
     try {
-      const player = await createPlayer(await suggestNickname(), null, team.id);
+      const player = await createPlayer(await suggestNickname(), hash, team.id);
       return { created: true, token: signToken(player.id), player: playerView(player) };
     } catch (err) {
       if (attempt < 3 && err instanceof AppError && err.code === "NICKNAME_TAKEN") continue;
