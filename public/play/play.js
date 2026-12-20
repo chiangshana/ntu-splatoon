@@ -24,9 +24,12 @@ function el(tag, text, className) {
 // ---- 一些數字 ----
 const CAMPUS_CENTER = [121.5395, 25.0172]; // 地圖一開始看哪裡（經度、緯度），拿到校園邊界之後會再對準
 const VIEW = { pitch: 55, bearing: -18 }; // 斜著看的角度、地圖轉幾度
-const SPLAT_METERS = { SINGLE: 4.5, BOMB: 12, TRAIL: 2.6 }; // 地上的水花多大（半徑，公尺）
+const SPLAT_METERS = { SINGLE: 4.5, BOMB: 12, TRAIL: 3.5 }; // 地上的水花多大（半徑，公尺）。走路的腳印大一點，一個一個才會接成一條路
 const PAINT_GROW = 1.012; // 彩色那層比白色建築大一點點，才不會跟牆壁疊在一起閃來閃去（規格書說外擴 1.2%）
 const HELP_SEEN_KEY = "ntu3d-help-seen";
+const NAMES_KEY = "ntu3d-names"; // 選單裡「顯示建築名稱」有沒有關掉（存在這台手機）
+const CAMPUS_PAD_DEG = 0.006; // 地圖最多能拉到校界外面多遠（度，0.001 度差不多 100 公尺），再遠就拉不過去
+const TRAIL_MIN_METERS = 3; // 開 GPS 的時候，離上一個腳印走超過幾公尺才留下一個（站著不動就不會一直疊）
 
 const state = {
   token: loadToken(),
@@ -44,11 +47,15 @@ const state = {
   splats: [], // 地上的水花（GeoJSON，舊的在前面）
   score: null, // 各隊分數
   campusBounds: null,
+  campusGeoms: [], // 校界（GeoJSON 的 geometry），點到校外的時候先擋
+  lastTrail: null, // 上一個腳印留在哪 [經度, 緯度]
   bombArmed: false,
   bombReadyAt: 0, // 水彈冷卻到什麼時候（這台的時間）
   trailReadyAt: 0,
   gpsWatch: null,
   gpsFirstFix: false,
+  gpsLastFixAt: 0, // 最後一次拿到 GPS 位置的時間
+  gpsErrorToastAt: 0, // 最後一次講「拿不到 GPS」的時間（室內常常一下有一下沒有，不要一直跳）
   wakeLock: null,
   position: null, // 自己最後的位置 { lat, lng }
   meMarker: null,
@@ -170,6 +177,12 @@ function inGeometry(pt, geometry) {
   return polygons.some(([outer, ...holes]) => inRing(pt, outer) && !holes.some((h) => inRing(pt, h)));
 }
 
+// 這個點（[經度, 緯度]）在不在台大校界裡（校界還沒拿到就先當成在）
+const inCampus = (pt) => state.campusGeoms.length === 0 || state.campusGeoms.some((g) => inGeometry(pt, g));
+
+// 兩個點（[經度, 緯度]）差幾公尺
+const metersBetween = (a, b) => Math.hypot((a[0] - b[0]) * mPerDegLng(a[1]), (a[1] - b[1]) * M_PER_DEG_LAT);
+
 // 圓形（射程圈用），回傳 GeoJSON 的 Polygon
 function circlePolygon(center, meters, steps = 48) {
   const ring = [];
@@ -219,6 +232,7 @@ function createMap() {
       zoom: 15.3,
       ...VIEW,
       maxPitch: 70,
+      minZoom: 13.5, // 最遠只能縮到看得到整個校園，再遠也只是一片灰
       attributionControl: { compact: true },
     });
   } catch {
@@ -233,9 +247,27 @@ function createMap() {
 
 const mapLoaded = () => new Promise((resolve) => (map.loaded() ? resolve() : map.once("load", resolve)));
 
-// 校園邊界：地上畫虛線、裡面淡淡的白色，順便記下範圍給「回到整個校園」用
+// 校園邊界：校外整片蓋掉、邊界畫虛線、裡面淡淡的白色，順便記下範圍給「回到整個校園」用
 async function loadCampus() {
   const boundary = await api("GET", "/map/boundary");
+  const geoms = boundary.type === "FeatureCollection" ? boundary.features.map((f) => f.geometry) : [boundary.geometry ?? boundary];
+  state.campusGeoms = geoms;
+  // 校外的遮罩：一大塊蓋住整個世界，再把校園挖空（台大的校界在 OSM 上分成好幾塊，每塊都挖）
+  // 校園裡面如果有不是台大的小洞，那個洞要另外蓋回去
+  const holes = [];
+  const enclaves = [];
+  for (const g of geoms) {
+    for (const [outer, ...inner] of g.type === "MultiPolygon" ? g.coordinates : [g.coordinates]) {
+      holes.push(outer);
+      for (const ring of inner) enclaves.push([ring]);
+    }
+  }
+  const world = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
+  map.addSource("outside", {
+    type: "geojson",
+    data: { type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: [[world, ...holes], ...enclaves] } },
+  });
+  map.addLayer({ id: "outside-mask", type: "fill", source: "outside", paint: { "fill-color": "#dfe5ec", "fill-opacity": 1 } });
   map.addSource("campus", { type: "geojson", data: boundary });
   map.addLayer({ id: "campus-fill", type: "fill", source: "campus", paint: { "fill-color": "#ffffff", "fill-opacity": 0.45 } });
   map.addLayer({
@@ -246,10 +278,10 @@ async function loadCampus() {
   });
   const bounds = new maplibregl.LngLatBounds();
   const walk = (c) => (typeof c[0] === "number" ? bounds.extend(c) : c.forEach(walk));
-  const geoms = boundary.type === "FeatureCollection" ? boundary.features.map((f) => f.geometry) : [boundary.geometry ?? boundary];
   for (const g of geoms) walk(g.coordinates);
   state.campusBounds = bounds;
-  const pad = 0.012;
+  // 地圖最多只能拉到校園外面一點點（CAMPUS_PAD_DEG，在檔案最上面）
+  const pad = CAMPUS_PAD_DEG;
   map.setMaxBounds([
     [bounds.getWest() - pad, bounds.getSouth() - pad],
     [bounds.getEast() + pad, bounds.getNorth() + pad],
@@ -276,7 +308,25 @@ function grow(geometry, [cx, cy]) {
   return { type: "Polygon", coordinates: geometry.coordinates.map(scale) };
 }
 
-// 建築（只要拿一次）：白色的立體建築一層、彩色的顏料一層、地上的水花一層
+// 選單裡的「顯示建築名稱」：預設開著，關掉的話記在這台手機
+function namesOn() {
+  try {
+    return localStorage.getItem(NAMES_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+function setNames(on) {
+  try {
+    localStorage.setItem(NAMES_KEY, on ? "on" : "off");
+  } catch {
+    // 記不住就算了，這次還是照按的
+  }
+  if (map?.getLayer("bld-names")) map.setLayoutProperty("bld-names", "visibility", on ? "visible" : "none");
+}
+
+// 建築（只要拿一次）：白色的立體建築一層、彩色的顏料一層、地上的水花一層、建築名稱一層
 async function loadBuildings() {
   const data = await api("GET", "/map/buildings");
   for (const f of data.features) {
@@ -328,6 +378,33 @@ async function loadBuildings() {
       "fill-extrusion-opacity": 0.96,
       "fill-extrusion-vertical-gradient": true,
     },
+  });
+  // 建築名稱：只標 OSM 上有真的名字的（「校內館舍 #1」那種沒名字的不標）
+  // 字疊在一起的時候 MapLibre 會自己藏掉一些，大棟的先標（symbol-sort-key 越小越先）；拉近一點就會多出來
+  // 樣式沒給字型網址，所以字是用手機自己的字型畫的（中文才不用另外下載字型檔）
+  const names = data.features
+    .filter((f) => f.properties.hasRealName)
+    .map((f) => ({
+      type: "Feature",
+      properties: { name: f.properties.name, area: f.properties.area ?? 0 },
+      geometry: { type: "Point", coordinates: [f.properties.centroidLng, f.properties.centroidLat] },
+    }));
+  map.addSource("names", { type: "geojson", data: { type: "FeatureCollection", features: names } });
+  map.addLayer({
+    id: "bld-names",
+    type: "symbol",
+    source: "names",
+    layout: {
+      "text-field": ["get", "name"],
+      // 手機沒有這個字型就會用內建的黑體；名字裡有 Medium，MapLibre 就會畫粗一點點
+      "text-font": ["Noto Sans TC Medium"],
+      "text-size": ["interpolate", ["linear"], ["zoom"], 15, 11, 17, 13, 19, 16],
+      "text-max-width": 6, // 名字太長就換行（大約 6 個字）
+      "text-padding": 3,
+      "symbol-sort-key": ["-", 0, ["get", "area"]],
+      visibility: namesOn() ? "visible" : "none",
+    },
+    paint: { "text-color": "#1e293b", "text-halo-color": "rgba(255,255,255,0.95)", "text-halo-width": 1.6 },
   });
   // 滑鼠移到建築上面變成手指（電腦版）
   map.on("mouseenter", "bld-white", () => (map.getCanvas().style.cursor = state.bombArmed ? "crosshair" : "pointer"));
@@ -500,6 +577,11 @@ function onMapClick(e) {
   if (!state.me || !state.canvasReady) return;
   const hit = map.queryRenderedFeatures(e.point, { layers: ["bld-paint", "bld-white"] })[0];
   const buildingId = hit?.properties?.id;
+  // 點到校外（灰灰的那片）：不用問後端，直接講（水彈也先留著）
+  if (!buildingId && !inCampus([e.lngLat.lng, e.lngLat.lat])) {
+    toast("那裡是校外，點校園裡面的建築", "info", 1800);
+    return;
+  }
   shoot(e.lngLat, buildingId);
 }
 
@@ -529,7 +611,14 @@ function frontOf(buildingId) {
 async function shoot(lngLat, buildingId) {
   const mode = state.bombArmed ? "BOMB" : "SINGLE";
   if (state.bombArmed) disarmBomb();
-  const at = buildingId ? (frontOf(buildingId) ?? lngLat) : { lng: lngLat.lng, lat: lngLat.lat };
+  // 打建築的時候水花放在牆腳；在校界旁邊的建築，牆腳可能剛好在校外（後端會擋），那就放在建築正中間
+  let at = { lng: lngLat.lng, lat: lngLat.lat };
+  if (buildingId) {
+    const front = frontOf(buildingId);
+    const center = state.buildings.get(buildingId)?.center;
+    if (front && inCampus([front.lng, front.lat])) at = front;
+    else if (center) at = { lng: center[0], lat: center[1] };
+  }
   splashAt([at.lng, at.lat], mode === "BOMB");
   const body = { lat: at.lat, lng: at.lng, mode };
   if (buildingId) body.buildingId = buildingId;
@@ -712,6 +801,7 @@ function bossState(boss) {
 function renderBosses() {
   if (!map?.getSource("buildings")) return;
   const bosses = currentBosses();
+  $("boss-section").hidden = bosses.length === 0; // 預設沒有大魔王（config.ts 的 bosses.perRound 是 0），選單就不放這塊
   const ids = new Set(bosses.map((b) => b.buildingId));
   // 白色那層：大魔王變淡紫色（改屬性再整包放回去，一局才換一次）
   let changed = false;
@@ -918,13 +1008,18 @@ async function sendLocation(p, accuracy) {
   maybeTrail(p);
 }
 
-// 開著 GPS 走路：每隔一下在腳下留一個走路軌跡（不花墨水），被擋下來就算了
+// 開著 GPS 走路：每隔一下在腳下留一個走路軌跡（不花墨水，一個算 1 分），被擋下來就算了
+// 要離上一個腳印超過 TRAIL_MIN_METERS 公尺才留，站著不動就不會一直疊；校外不留
 async function maybeTrail(p) {
   const rule = state.rules?.modes?.TRAIL;
-  if (!rule || Date.now() < state.trailReadyAt) return;
+  const here = [p.lng, p.lat];
+  if (!rule || Date.now() < state.trailReadyAt || !inCampus(here)) return;
+  if (state.lastTrail && metersBetween(state.lastTrail, here) < TRAIL_MIN_METERS) return;
   state.trailReadyAt = Date.now() + rule.cooldownSec * 1000;
   const r = await emit("paint:shoot", { lat: p.lat, lng: p.lng, mode: "TRAIL" });
-  if (r.ok) setInk(r.data.ink);
+  if (!r.ok) return;
+  state.lastTrail = here;
+  setInk(r.data.ink);
 }
 
 function followMe(p) {
@@ -976,8 +1071,12 @@ function toggleGps() {
     return;
   }
   state.gpsFirstFix = false;
+  state.gpsLastFixAt = 0;
+  state.gpsErrorToastAt = 0; // 重新按 GPS 的時候，拿不到要馬上講
+  state.lastTrail = null;
   state.gpsWatch = navigator.geolocation.watchPosition(
     (pos) => {
+      state.gpsLastFixAt = Date.now();
       const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       followMe(p);
       sendLocation(p, pos.coords.accuracy);
@@ -988,14 +1087,24 @@ function toggleGps() {
         [err.POSITION_UNAVAILABLE]: "暫時拿不到位置，到空曠一點的地方，或確認手機的定位有打開",
         [err.TIMEOUT]: "等了 15 秒還拿不到位置，GPS 會繼續試",
       }[err.code];
+      if (err.code === err.PERMISSION_DENIED) {
+        toast(`拿不到 GPS：${why}`, "error", 5000);
+        stopGps();
+        return;
+      }
+      // 在室內 GPS 常常一下有一下沒有：10 秒內才定位到過、或 20 秒內已經講過，就先不吵
+      const now = Date.now();
+      if (now - state.gpsLastFixAt < 10_000 || now - state.gpsErrorToastAt < 20_000) return;
+      state.gpsErrorToastAt = now;
       toast(`拿不到 GPS：${why ?? err.message}`, "error", 5000);
-      if (err.code === err.PERMISSION_DENIED) stopGps();
     },
     { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 },
   );
   $("gps").classList.add("on");
   $("gps").textContent = "📍 定位中";
-  toast("開始用 GPS 定位，地圖會跟著你走；走路會回墨水、在地上留腳印", "good");
+  // 教室模式（allowDemoFreePaint）走路不回墨水，只留腳印
+  const walkText = state.rules?.allowDemoFreePaint ? "走路的時候腳下會留下一路漆" : "走路會回墨水，腳下也會留下一路漆";
+  toast(`開始用 GPS 定位，地圖會跟著你走；${walkText}`, "good");
   keepScreenOn();
 }
 
@@ -1137,9 +1246,11 @@ async function loadBossChoices() {
   const { perRound, candidates } = await api("GET", "/map/boss-candidates");
   bossChoices.clear();
   for (const c of candidates) bossChoices.set(c.buildingId, c.name);
+  // 後端設定一局 0 隻的時候，「隨機挑」也是挑 0 隻，跟「不要」一樣，就先藏起來
+  $("next-boss-random").hidden = perRound === 0;
   const box = $("next-boss-picks");
   box.replaceChildren();
-  for (let i = 0; i < Math.max(1, perRound); i++) {
+  for (let i = 0; i < (perRound || 2); i++) {
     const select = el("select");
     select.setAttribute("aria-label", `下一局的第 ${i + 1} 隻大魔王`);
     select.append(new Option("（不選）", ""));
@@ -1148,7 +1259,7 @@ async function loadBossChoices() {
   }
 }
 
-const nextBossMode = () => document.querySelector('input[name="next-boss"]:checked')?.value ?? "random";
+const nextBossMode = () => document.querySelector('input[name="next-boss"]:checked')?.value ?? "none";
 
 function chosenNextBosses() {
   const mode = nextBossMode();
@@ -1260,6 +1371,8 @@ $("bind-open").addEventListener("click", openBind);
 $("logout").addEventListener("click", () => logout());
 $("avatar-select").addEventListener("change", (e) => saveMySettings({ avatar: e.target.value }));
 $("share-toggle").addEventListener("change", (e) => saveMySettings({ sharePosition: e.target.checked }));
+$("names-toggle").checked = namesOn();
+$("names-toggle").addEventListener("change", (e) => setNames(e.target.checked));
 $("help-open").addEventListener("click", () => {
   closeDrawer();
   $("help").hidden = false;

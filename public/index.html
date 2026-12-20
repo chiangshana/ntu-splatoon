@@ -46,11 +46,11 @@
         <section id="host-section" class="host-box" hidden>
           <h2>🎤 主持人</h2>
           <fieldset class="next-boss">
-            <legend>下一局的大魔王</legend>
+            <legend>下一局要不要大魔王</legend>
             <div class="next-boss-modes">
-              <label><input type="radio" name="next-boss" value="random" checked> 隨機挑</label>
+              <label><input type="radio" name="next-boss" value="none" checked> 不要</label>
+              <label id="next-boss-random"><input type="radio" name="next-boss" value="random"> 隨機挑</label>
               <label><input type="radio" name="next-boss" value="pick"> 我來選</label>
-              <label><input type="radio" name="next-boss" value="none"> 不要</label>
             </div>
             <div id="next-boss-picks" class="next-boss-picks" hidden></div>
           </fieldset>

@@ -411,12 +411,14 @@ async function main() {
     rounds0,
   );
   const boss0 = rounds0?.current?.bosses ?? [];
+  // 一局幾隻大魔王照後端的設定（config.ts 的 bosses.perRound，12/20 起預設 0 隻）
+  const bossPerRound: number = (await api("GET", "/map/boss-candidates")).json?.perRound ?? -1;
   check(
-    "第 1 局開機的時候就挑好 2 隻大魔王：有名字、要塗 15 層、塗滿加 50 分、隔 250 公尺以上",
-    boss0.length === 2 && boss0[0].buildingId !== boss0[1].buildingId &&
+    `第 1 局開機的時候照設定挑大魔王（一局 ${bossPerRound} 隻）：有名字、要塗 15 層、塗滿加 50 分、兩隻隔 250 公尺以上`,
+    boss0.length === bossPerRound && new Set(boss0.map((b: any) => b.buildingId)).size === boss0.length &&
       boss0.every((b: any) => b.name && !b.name.includes("#") && b.maxHp === 15 && b.bonusScore === 50 && typeof b.lat === "number") &&
-      distanceMeters(boss0[0], boss0[1]) >= 250,
-    boss0,
+      (boss0.length < 2 || distanceMeters(boss0[0], boss0[1]) >= 250),
+    { bossPerRound, boss0 },
   );
   const canvasBoss0 = (await api("GET", "/map/canvas")).json?.bosses ?? [];
   check("GET /map/canvas 也有這局的大魔王", canvasBoss0.map((b: any) => b.buildingId).join() === boss0.map((b: any) => b.buildingId).join(), canvasBoss0);
@@ -1153,9 +1155,9 @@ async function main() {
   check("結算的分數也有算大魔王的 50 分", bossResult?.teams?.find((x: any) => x.id === RED)?.points === 66, bossResult?.teams);
   const randomBoss = bossEnd.json?.next?.bosses ?? [];
   check(
-    "沒指定的話下一局隨機挑 2 隻，上一局的總圖、普通教學館這局不會再出來",
-    randomBoss.length === 2 && randomBoss.every((b: any) => b.buildingId !== lib.properties.id && b.buildingId !== hall.properties.id) &&
-      distanceMeters(randomBoss[0], randomBoss[1]) >= 250,
+    `沒指定的話下一局照設定隨機挑 ${bossPerRound} 隻，上一局的總圖、普通教學館這局不會再出來`,
+    randomBoss.length === bossPerRound && randomBoss.every((b: any) => b.buildingId !== lib.properties.id && b.buildingId !== hall.properties.id) &&
+      (randomBoss.length < 2 || distanceMeters(randomBoss[0], randomBoss[1]) >= 250),
     randomBoss,
   );
   const bossReplay: any = await (await fetch(`${BASE}/rounds/${bossRound}/replay`)).json();
@@ -1171,8 +1173,8 @@ async function main() {
   const choices = await api("GET", "/map/boss-candidates");
   const choiceIds = new Set((choices.json?.candidates ?? []).map((c: any) => c.buildingId));
   check(
-    "GET /map/boss-candidates：主持人挑大魔王的選單，不用登入，一局 2 隻，總圖在裡面，剛剛隨機挑的也都在裡面",
-    choices.status === 200 && choices.json.perRound === 2 && choices.json.candidates.length >= 10 &&
+    "GET /map/boss-candidates：主持人挑大魔王的選單，不用登入，有一局幾隻，總圖在裡面，剛剛隨機挑的也都在裡面",
+    choices.status === 200 && Number.isInteger(choices.json.perRound) && choices.json.perRound >= 0 && choices.json.candidates.length >= 10 &&
       choiceIds.has(lib.properties.id) && randomBoss.every((b: any) => choiceIds.has(b.buildingId)) &&
       choices.json.candidates.every((c: any) => c.name && !c.name.includes("#") && typeof c.lat === "number"),
     { perRound: choices.json?.perRound, count: choices.json?.candidates?.length },

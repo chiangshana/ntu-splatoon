@@ -62,11 +62,11 @@
       <section id="host-section" class="host-box" hidden>
         <h3>🎤 主持人</h3>
         <fieldset class="next-boss">
-          <legend>下一局的大魔王</legend>
+          <legend>下一局要不要大魔王</legend>
           <div class="next-boss-modes">
-            <label><input type="radio" name="next-boss" value="random" checked /> 隨機挑</label>
+            <label><input type="radio" name="next-boss" value="none" checked /> 不要</label>
+            <label id="next-boss-random"><input type="radio" name="next-boss" value="random" /> 隨機挑</label>
             <label><input type="radio" name="next-boss" value="pick" /> 我來選</label>
-            <label><input type="radio" name="next-boss" value="none" /> 不要</label>
           </div>
           <div id="next-boss-picks" class="next-boss-picks" hidden></div>
         </fieldset>
@@ -74,7 +74,8 @@
         <p class="note">不用等這局時間到。要開始拍、或大家都準備好的時候按：會先結算這一局，然後地圖清空、重新開始倒數。</p>
       </section>
 
-      <section>
+      <!-- 主持人有選大魔王的那局才會出現 -->
+      <section id="boss-section" hidden>
         <h3>👹 本局大魔王</h3>
         <ol id="boss-list" class="boss-list"></ol>
         <p id="boss-note" class="note"></p>
@@ -97,6 +98,7 @@
 
       <section>
         <h3>其他</h3>
+        <label class="row check"><input type="checkbox" id="names-toggle" /> 地圖上顯示建築名稱</label>
         <div class="btn-col">
           <button id="help-open" type="button">❓ 怎麼玩</button>
           <button id="install" type="button" hidden>📲 加到主畫面</button>
@@ -150,8 +152,8 @@
           <li><b>同一個人不能連打同一棟</b>，找隊友接力，或先去打別棟再回來</li>
           <li>別隊的建築打一發會洗掉一層，洗到白的就可以換你們塗</li>
           <li>💣 <b>超大水彈</b>：先按按鈕，再點地圖，附近好幾棟一起塗一層</li>
-          <li>👹 <b>大魔王</b>（紫色那幾棟）要塗 15 層，塗滿 +50 分</li>
-          <li>墨水會自己慢慢回；開 📍 GPS 走路也會回、還會在地上留腳印</li>
+          <li>墨水會自己慢慢回</li>
+          <li>開 📍 <b>GPS</b> 走路，腳下會留下一路漆（不花墨水，一個算 1 分）</li>
         </ol>
         <p class="small">兩隻手指可以轉地圖、上下推可以改傾斜的角度。</p>
         <button id="help-close" type="button" class="primary">開始！</button>

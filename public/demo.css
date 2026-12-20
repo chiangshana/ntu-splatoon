@@ -364,7 +364,8 @@ button {
   gap: 6px;
 }
 
-.next-boss-picks[hidden] {
+.next-boss-picks[hidden],
+.next-boss-modes label[hidden] {
   display: none;
 }
 

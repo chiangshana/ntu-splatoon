@@ -1493,9 +1493,11 @@ async function loadBossChoices() {
   const { perRound, candidates } = await api("GET", "/map/boss-candidates");
   bossChoices.clear();
   for (const c of candidates) bossChoices.set(c.buildingId, c.name);
+  // 後端設定一局 0 隻的時候，「隨機挑」也是挑 0 隻，跟「不要」一樣，就先藏起來；「我來選」給兩個下拉選單
+  $("next-boss-random").hidden = perRound === 0;
   const box = $("next-boss-picks");
   box.replaceChildren();
-  for (let i = 0; i < Math.max(1, perRound); i++) {
+  for (let i = 0; i < (perRound || 2); i++) {
     const select = el("select");
     select.setAttribute("aria-label", `下一局的第 ${i + 1} 隻大魔王`);
     select.append(new Option("（不選）", ""));
@@ -1509,7 +1511,7 @@ function onNextBossMode() {
   $("next-boss-picks").hidden = nextBossMode() !== "pick";
 }
 
-const nextBossMode = () => document.querySelector('input[name="next-boss"]:checked')?.value ?? "random";
+const nextBossMode = () => document.querySelector('input[name="next-boss"]:checked')?.value ?? "none";
 
 // 主持人選的下一局大魔王：ids 是要帶給後端的（undefined 就是讓後端隨機挑），text 是確認視窗要講的
 // 選「我來選」但一個都沒選的話回 null
