@@ -30,6 +30,10 @@ const HELP_SEEN_KEY = "ntu3d-help-seen";
 const NAMES_KEY = "ntu3d-names"; // 選單裡「顯示建築名稱」有沒有關掉（存在這台手機）
 const CAMPUS_PAD_DEG = 0.006; // 地圖最多能拉到校界外面多遠（度，0.001 度差不多 100 公尺），再遠就拉不過去
 const TRAIL_MIN_METERS = 3; // 開 GPS 的時候，離上一個腳印走超過幾公尺才留下一個（站著不動就不會一直疊）
+const FOLLOW_VIEW = { zoom: 17.6, pitch: 60 }; // 🧭 朝前模式的鏡頭：拉近一點、斜一點
+const XRAY_OPACITY = { white: 0.35, paint: 0.6 }; // 👓 建築透視的時候多透明（1 是完全不透明）
+const BUILDING_LAYERS = ["bld-paint", "bld-white"]; // 平常的建築
+const GHOST_LAYERS = ["bld-paint-ghost", "bld-white-ghost"]; // 擋在自己前面、自動變透明的建築
 
 const state = {
   token: loadToken(),
@@ -49,6 +53,13 @@ const state = {
   campusBounds: null,
   campusGeoms: [], // 校界（GeoJSON 的 geometry），點到校外的時候先擋
   lastTrail: null, // 上一個腳印留在哪 [經度, 緯度]
+  follow: false, // 🧭 朝前模式開著沒
+  followRaf: 0,
+  compass: null, // 手機指南針 { heading: 0~360 度（0 是北）, at: 什麼時候量的 }
+  travelHeading: null, // 用 GPS 算出來的走路方向（度）
+  headingFrom: null, // 算走路方向用的上一個點 [經度, 緯度]
+  xray: false, // 👓 建築透視開著沒
+  ghostIds: [], // 擋在自己前面、自動變透明的建築 id
   bombArmed: false,
   bombReadyAt: 0, // 水彈冷卻到什麼時候（這台的時間）
   trailReadyAt: 0,
@@ -148,6 +159,8 @@ const hint = (text) => {
 
 function idleHint() {
   if (state.bombArmed) return `💣 點地圖丟出去，周圍 ${state.rules?.bombRadiusMeters ?? 35} 公尺的建築都會塗一層（再按一次取消）`;
+  if (state.follow) return "🧭 朝前：地圖跟著你轉，拖一下地圖就關掉";
+  if (rangeOn()) return `點腳下那一圈（${state.rules.maxShootMeters} 公尺）裡面的建築噴漆`;
   if (state.rules && !state.rules.allowDemoFreePaint) return `開 GPS，點 ${state.rules.maxShootMeters} 公尺內的建築噴漆`;
   return "點白色的建築噴漆，從 1 樓往上塗；同一棟要找隊友接力";
 }
@@ -239,6 +252,16 @@ function createMap() {
     return false;
   }
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+  map.addControl(new XrayControl(), "top-right");
+  // 朝前模式的時候自己拖、轉地圖，就先把朝前關掉（不然一放手又被拉回來）
+  const userMoved = (e) => {
+    if (!e.originalEvent || !state.follow) return;
+    stopFollow(false); // 正在拖的時候不能再動鏡頭，不然會拖不動
+    toast("你動了地圖，朝前模式先關掉，按 🧭 再打開", "info", 2500);
+  };
+  map.on("dragstart", userMoved);
+  map.on("rotatestart", userMoved);
+  map.on("move", scheduleGhosts);
   // 連點噴漆的時候不要變成「點兩下放大」；要放大用兩隻手指或 + 按鈕
   map.doubleClickZoom.disable();
   map.on("click", onMapClick);
@@ -298,7 +321,7 @@ function fitCampus(duration = 800) {
     ...VIEW,
   });
   if (!cam) return;
-  map.easeTo({ center: cam.center, zoom: cam.zoom + (narrow ? 0 : 0.5), ...VIEW, duration });
+  map.easeTo({ center: cam.center, zoom: cam.zoom + (narrow ? 0 : 0.5), ...VIEW, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration });
 }
 
 // 把建築的每個點以中心往外推一點點（彩色那層用）
@@ -345,12 +368,19 @@ async function loadBuildings() {
   map.addSource("splats", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
   map.addLayer({ id: "splats", type: "fill", source: "splats", paint: { "fill-color": ["get", "color"], "fill-opacity": 0.85 } });
   map.addSource("range", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-  map.addLayer({ id: "range-fill", type: "fill", source: "range", paint: { "fill-color": ["get", "color"], "fill-opacity": 0.08 } });
+  // 射程圈（開 GPS 才有）：淡淡的一片、外面一圈糊糊的光、再一圈虛線
+  map.addLayer({ id: "range-fill", type: "fill", source: "range", paint: { "fill-color": ["get", "color"], "fill-opacity": 0.12 } });
+  map.addLayer({
+    id: "range-glow",
+    type: "line",
+    source: "range",
+    paint: { "line-color": ["get", "color"], "line-width": 12, "line-blur": 9, "line-opacity": 0.55 },
+  });
   map.addLayer({
     id: "range-line",
     type: "line",
     source: "range",
-    paint: { "line-color": ["get", "color"], "line-width": 2, "line-dasharray": [2, 1.5] },
+    paint: { "line-color": ["get", "color"], "line-width": 2.5, "line-dasharray": [2, 1.5] },
   });
   map.addSource("buildings", { type: "geojson", data });
   map.addLayer({
@@ -377,6 +407,32 @@ async function loadBuildings() {
       "fill-extrusion-base": ["get", "base"],
       "fill-extrusion-opacity": 0.96,
       "fill-extrusion-vertical-gradient": true,
+    },
+  });
+  // 擋在自己前面的建築搬到這兩層，變成半透明（見下面的 updateGhosts）；一開始一棟都沒有
+  const none = ["in", ["get", "id"], ["literal", []]];
+  map.addLayer({
+    id: "bld-white-ghost",
+    type: "fill-extrusion",
+    source: "buildings",
+    filter: none,
+    paint: {
+      "fill-extrusion-color": ["case", ["get", "boss"], "#e4d7ff", "#ffffff"],
+      "fill-extrusion-height": ["max", ["get", "rawHeight"], 3],
+      "fill-extrusion-base": ["coalesce", ["get", "rawBase"], 0],
+      "fill-extrusion-opacity": XRAY_OPACITY.white,
+    },
+  });
+  map.addLayer({
+    id: "bld-paint-ghost",
+    type: "fill-extrusion",
+    source: "paint",
+    filter: none,
+    paint: {
+      "fill-extrusion-color": ["get", "color"],
+      "fill-extrusion-height": ["get", "h"],
+      "fill-extrusion-base": ["get", "base"],
+      "fill-extrusion-opacity": XRAY_OPACITY.paint,
     },
   });
   // 建築名稱：只標 OSM 上有真的名字的（「校內館舍 #1」那種沒名字的不標）
@@ -575,7 +631,8 @@ function renderScore(score) {
 
 function onMapClick(e) {
   if (!state.me || !state.canvasReady) return;
-  const hit = map.queryRenderedFeatures(e.point, { layers: ["bld-paint", "bld-white"] })[0];
+  // 先找不透明的建築（透明的那棟後面如果有建築，點下去就打後面那棟），找不到才算透明的
+  const hit = map.queryRenderedFeatures(e.point, { layers: BUILDING_LAYERS })[0] ?? map.queryRenderedFeatures(e.point, { layers: GHOST_LAYERS })[0];
   const buildingId = hit?.properties?.id;
   // 點到校外（灰灰的那片）：不用問後端，直接講（水彈也先留著）
   if (!buildingId && !inCampus([e.lngLat.lng, e.lngLat.lat])) {
@@ -608,17 +665,113 @@ function frontOf(buildingId) {
   return { lng: cx, lat: cy };
 }
 
+// 有射程圈的時候：水花放在這棟離自己最近的那面牆外面 1.5 公尺（往自己這邊）
+function nearestWall(buildingId, from) {
+  const b = state.buildings.get(buildingId);
+  if (!b || !from) return null;
+  const k = mPerDegLng(from.lat);
+  const xy = ([lng, lat]) => [(lng - from.lng) * k, (lat - from.lat) * M_PER_DEG_LAT]; // 換成以自己為原點的公尺
+  const g = b.feature.geometry;
+  let best = null;
+  let bestD = Infinity;
+  for (const poly of g.type === "MultiPolygon" ? g.coordinates : [g.coordinates]) {
+    for (const ring of poly) {
+      for (let i = 1; i < ring.length; i++) {
+        const [ax, ay] = xy(ring[i - 1]);
+        const [bx, by] = xy(ring[i]);
+        const dx = bx - ax;
+        const dy = by - ay;
+        const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+        const px = ax + t * dx;
+        const py = ay + t * dy;
+        const d = Math.hypot(px, py);
+        if (d < bestD) {
+          bestD = d;
+          best = [px, py];
+        }
+      }
+    }
+  }
+  if (!best) return null;
+  const pull = bestD > 1.5 ? 1 - 1.5 / bestD : 1;
+  return { lng: from.lng + (best[0] * pull) / k, lat: from.lat + (best[1] * pull) / M_PER_DEG_LAT };
+}
+
+// 漆彈從哪裡丟出去（螢幕上的點）：開 GPS 的時候從自己的頭像，不然從畫面下面中間（好像從手上丟出去）
+function throwFrom() {
+  if (state.position && state.gpsWatch !== null) return map.project([state.position.lng, state.position.lat]);
+  const c = map.getContainer();
+  const bottom = $("actions").hidden ? c.clientHeight : $("actions").getBoundingClientRect().top;
+  return { x: c.clientWidth / 2, y: bottom - 14 };
+}
+
+// 拋物線：一顆漆彈從丟出去的地方飛到落點（螢幕上畫，飛越遠越久、拋越高），飛到了才 resolve
+// 地圖在飛的途中動了也沒關係，每一格都重新算落點在螢幕的哪裡
+function throwArc(lngLat, bomb = false) {
+  return new Promise((resolve) => {
+    const fx = $("fx");
+    const ball = el("div", undefined, bomb ? "ball bomb" : "ball");
+    ball.style.setProperty("--team", myColor());
+    fx.append(ball);
+    const a0 = throwFrom();
+    const b0 = map.project(lngLat);
+    const dist = Math.hypot(b0.x - a0.x, b0.y - a0.y);
+    const ms = Math.min(650, 300 + dist * 0.6);
+    const lift = Math.max(70, dist * 0.55); // 拋多高（像素）
+    const t0 = performance.now();
+    let done = false;
+    let n = 0;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      ball.remove();
+      resolve();
+    };
+    const frame = (now) => {
+      if (done) return;
+      const t = Math.min(1, (now - t0) / ms);
+      const a = throwFrom();
+      const b = map.project(lngLat);
+      const x = a.x + (b.x - a.x) * t;
+      const y = a.y + (b.y - a.y) * t - lift * 4 * t * (1 - t);
+      ball.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${1 - 0.35 * t})`;
+      // 後面拖一串小墨滴
+      if (n++ % 2 === 0 && t < 0.95) {
+        const dot = el("div", undefined, "ball-dot");
+        dot.style.setProperty("--team", myColor());
+        dot.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+        fx.append(dot);
+        setTimeout(() => dot.remove(), 400);
+      }
+      if (t < 1) requestAnimationFrame(frame);
+      else finish();
+    };
+    requestAnimationFrame(frame);
+    setTimeout(finish, ms + 300); // 分頁被切到背景的時候動畫會停，時間到了照樣丟出去
+  });
+}
+
 async function shoot(lngLat, buildingId) {
   const mode = state.bombArmed ? "BOMB" : "SINGLE";
-  if (state.bombArmed) disarmBomb();
-  // 打建築的時候水花放在牆腳；在校界旁邊的建築，牆腳可能剛好在校外（後端會擋），那就放在建築正中間
+  // 打建築的時候水花放在牆腳：有射程圈的時候放在離自己最近的那面牆，不然放在朝向鏡頭的那面
+  // 在校界旁邊的建築，牆腳可能剛好在校外（後端會擋），那就放在建築正中間
   let at = { lng: lngLat.lng, lat: lngLat.lat };
   if (buildingId) {
-    const front = frontOf(buildingId);
+    const wall = rangeOn() ? nearestWall(buildingId, state.position) : frontOf(buildingId);
     const center = state.buildings.get(buildingId)?.center;
-    if (front && inCampus([front.lng, front.lat])) at = front;
+    if (wall && inCampus([wall.lng, wall.lat])) at = wall;
     else if (center) at = { lng: center[0], lat: center[1] };
   }
+  // 射程圈外面的丟不到（水彈也先留著，走近一點再丟）
+  if (rangeOn()) {
+    const far = metersBetween([state.position.lng, state.position.lat], [at.lng, at.lat]);
+    if (far > state.rules.maxShootMeters) {
+      toast(`太遠了！只能丟到 ${state.rules.maxShootMeters} 公尺內（腳下那一圈），走近一點`, "warn", 2200);
+      return;
+    }
+  }
+  if (state.bombArmed) disarmBomb();
+  await throwArc([at.lng, at.lat], mode === "BOMB"); // 漆彈畫一條拋物線飛過去，落地才算
   splashAt([at.lng, at.lat], mode === "BOMB");
   const body = { lat: at.lat, lng: at.lng, mode };
   if (buildingId) body.buildingId = buildingId;
@@ -907,6 +1060,7 @@ function setPosition(p) {
     state.meMarker = new maplibregl.Marker({ element: avatarEl(state.me.avatar, state.me.teamId, "你", true) }).setLngLat(at).addTo(map);
   } else state.meMarker.setLngLat(at);
   updateRange();
+  scheduleGhosts();
 }
 
 function redrawMe() {
@@ -916,11 +1070,17 @@ function redrawMe() {
   setPosition(state.position);
 }
 
-// 戶外模式（allowDemoFreePaint 是 false）：腳下畫一圈射程
+// 射程圈：開著 GPS 而且這次有定位到就有（教室模式沒開 GPS 就不限制，點哪裡都能丟）；戶外模式有位置就有
+// 射程是後端的 maxShootMeters（45 公尺），圈外面的點了會說太遠
+function rangeOn() {
+  if (!state.rules || !state.position) return false;
+  return (state.gpsWatch !== null && state.gpsLastFixAt > 0) || !state.rules.allowDemoFreePaint;
+}
+
 function updateRange() {
   const src = map?.getSource("range");
   if (!src) return;
-  const show = state.rules && !state.rules.allowDemoFreePaint && state.position;
+  const show = rangeOn();
   src.setData({
     type: "FeatureCollection",
     features: show ? [{ type: "Feature", properties: { color: myColor() }, geometry: circlePolygon([state.position.lng, state.position.lat], state.rules.maxShootMeters) }] : [],
@@ -1023,6 +1183,7 @@ async function maybeTrail(p) {
 }
 
 function followMe(p) {
+  if (state.follow) return; // 朝前模式自己會跟
   const at = [p.lng, p.lat];
   if (!state.gpsFirstFix) {
     state.gpsFirstFix = true;
@@ -1058,6 +1219,10 @@ function stopGps() {
   state.wakeLock = null;
   $("gps").classList.remove("on");
   $("gps").textContent = "📍 GPS";
+  stopFollow();
+  updateRange();
+  scheduleGhosts();
+  hint(idleHint());
 }
 
 function toggleGps() {
@@ -1076,10 +1241,13 @@ function toggleGps() {
   state.lastTrail = null;
   state.gpsWatch = navigator.geolocation.watchPosition(
     (pos) => {
+      const first = state.gpsLastFixAt === 0;
       state.gpsLastFixAt = Date.now();
+      trackHeading(pos);
       const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       followMe(p);
       sendLocation(p, pos.coords.accuracy);
+      if (first) hint(idleHint()); // 射程圈出來了，提示也換一下
     },
     (err) => {
       const why = {
@@ -1106,6 +1274,178 @@ function toggleGps() {
   const walkText = state.rules?.allowDemoFreePaint ? "走路的時候腳下會留下一路漆" : "走路會回墨水，腳下也會留下一路漆";
   toast(`開始用 GPS 定位，地圖會跟著你走；${walkText}`, "good");
   keepScreenOn();
+}
+
+// ---- 👓 建築透視 ----
+// 手動：右上角 👓 按下去，全部建築變半透明，看得到後面的水花、隊友、射程圈
+// 自動：開 GPS 的時候，擋在自己頭像前面（或自己站在裡面）的那幾棟自己變透明（搬到 GHOST_LAYERS 那兩層）
+
+class XrayControl {
+  onAdd() {
+    const box = el("div", undefined, "maplibregl-ctrl maplibregl-ctrl-group");
+    const btn = el("button", "👓", "xray-btn");
+    btn.id = "xray";
+    btn.type = "button";
+    btn.title = "建築透視：建築變半透明，看得到後面";
+    btn.setAttribute("aria-label", "建築透視");
+    btn.setAttribute("aria-pressed", "false");
+    btn.addEventListener("click", toggleXray);
+    box.append(btn);
+    return box;
+  }
+
+  onRemove() {}
+}
+
+function toggleXray() {
+  state.xray = !state.xray;
+  if (map.getLayer("bld-white")) {
+    map.setPaintProperty("bld-white", "fill-extrusion-opacity", state.xray ? XRAY_OPACITY.white : 1);
+    map.setPaintProperty("bld-paint", "fill-extrusion-opacity", state.xray ? XRAY_OPACITY.paint : 0.96);
+  }
+  $("xray").classList.toggle("on", state.xray);
+  $("xray").setAttribute("aria-pressed", String(state.xray));
+  toast(state.xray ? "👓 建築透視：建築變半透明，看得到後面（再按一次關掉）" : "關掉建築透視了", "info", 2200);
+  updateGhosts();
+}
+
+let ghostTimer = 0;
+function scheduleGhosts() {
+  if (ghostTimer) return;
+  ghostTimer = setTimeout(() => {
+    ghostTimer = 0;
+    updateGhosts();
+  }, 250);
+}
+
+// 找出擋在自己前面的建築：斜著看的時候，比自己近（畫面上比較下面）的建築才會蓋住自己腳邊，
+// 所以看頭像那一點、跟它下面一小塊畫了哪些建築
+function updateGhosts() {
+  if (!map?.getLayer("bld-white-ghost")) return;
+  let ids = [];
+  if (!state.xray && state.position && state.gpsWatch !== null) {
+    const pt = map.project([state.position.lng, state.position.lat]);
+    const found = map.queryRenderedFeatures(
+      [
+        [pt.x - 18, pt.y - 6],
+        [pt.x + 18, pt.y + 22],
+      ],
+      { layers: [...BUILDING_LAYERS, ...GHOST_LAYERS] },
+    );
+    ids = [...new Set(found.map((f) => f.properties.id))].sort();
+  }
+  if (ids.join() === state.ghostIds.join()) return;
+  state.ghostIds = ids;
+  const ghost = ["in", ["get", "id"], ["literal", ids]];
+  map.setFilter("bld-white", ["!", ghost]);
+  map.setFilter("bld-paint", ["!", ghost]);
+  map.setFilter("bld-white-ghost", ghost);
+  map.setFilter("bld-paint-ghost", ghost);
+}
+
+// ---- 🧭 朝前模式（像寶可夢那樣）----
+// 按一下：沒開 GPS 會順便打開，地圖拉近、斜一點，自己放在畫面下面一點（前面看得比較多），
+// 然後地圖一直跟著自己、轉到自己面向的方向：手機有指南針就照指南針，沒有就照 GPS 算出來的走路方向
+// 自己拖、轉地圖就關掉；按 🗺️ 回到整個校園也會關掉
+
+function toggleFollow() {
+  if (state.follow) {
+    stopFollow();
+    toast("關掉朝前模式了");
+    return;
+  }
+  askCompass(); // iPhone 一定要在按按鈕的當下問要不要給指南針
+  if (state.gpsWatch === null) toggleGps();
+  if (state.gpsWatch === null) return; // GPS 開不起來（不是 https、手機沒有定位）
+  state.follow = true;
+  $("follow").classList.add("on");
+  $("follow").setAttribute("aria-pressed", "true");
+  const h = map.getContainer().clientHeight;
+  const to = { zoom: Math.max(map.getZoom(), FOLLOW_VIEW.zoom), pitch: FOLLOW_VIEW.pitch, padding: { top: Math.round(h * 0.35), bottom: 0, left: 0, right: 0 } };
+  if (state.position) to.center = [state.position.lng, state.position.lat];
+  map.easeTo({ ...to, duration: 700 });
+  setTimeout(() => {
+    if (state.follow && !state.followRaf) state.followRaf = requestAnimationFrame(followLoop);
+  }, 720);
+  toast("🧭 朝前模式：地圖跟著你、朝你面向的方向轉；拖一下地圖就會關掉", "good", 3500);
+  hint(idleHint());
+}
+
+// resetView：把「自己放在畫面下面」的位移拿掉（自己正在拖地圖的時候不要，會卡住）
+function stopFollow(resetView = true) {
+  if (!state.follow) return;
+  state.follow = false;
+  cancelAnimationFrame(state.followRaf);
+  state.followRaf = 0;
+  $("follow").classList.remove("on");
+  $("follow").setAttribute("aria-pressed", "false");
+  if (resetView) map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 300 });
+  hint(idleHint());
+}
+
+// 現在要朝哪裡：2 秒內有指南針就照指南針，不然照走路方向（還沒走過就先不轉）
+function wantedHeading() {
+  if (state.compass && Date.now() - state.compass.at < 2000) return state.compass.heading;
+  return state.travelHeading;
+}
+
+// 每一格慢慢往自己的位置、往要朝的方向靠過去（一下子跳過去會暈）
+function followLoop() {
+  state.followRaf = 0;
+  if (!state.follow) return;
+  if (state.position && !map.isMoving()) {
+    const c = map.getCenter();
+    const lng = c.lng + (state.position.lng - c.lng) * 0.15;
+    const lat = c.lat + (state.position.lat - c.lat) * 0.15;
+    const cur = map.getBearing();
+    const want = wantedHeading();
+    const diff = want === null ? 0 : ((want - cur + 540) % 360) - 180; // 轉比較近的那一邊
+    if (Math.abs(diff) > 0.3 || metersBetween([c.lng, c.lat], [lng, lat]) > 0.05) map.jumpTo({ center: [lng, lat], bearing: cur + diff * 0.12 });
+  }
+  state.followRaf = requestAnimationFrame(followLoop);
+}
+
+// 兩個點（[經度, 緯度]）之間的方向，0 是北、90 是東
+const bearingTo = (a, b) => ((Math.atan2((b[0] - a[0]) * mPerDegLng(a[1]), (b[1] - a[1]) * M_PER_DEG_LAT) * 180) / Math.PI + 360) % 360;
+
+// 走路方向：手機有給（在走的時候才準）就用手機的，不然離上一個點超過 5 公尺就算一次
+function trackHeading(pos) {
+  const here = [pos.coords.longitude, pos.coords.latitude];
+  const h = pos.coords.heading;
+  if (typeof h === "number" && !Number.isNaN(h) && (pos.coords.speed ?? 0) > 0.6) {
+    state.travelHeading = h;
+    state.headingFrom = here;
+    return;
+  }
+  if (!state.headingFrom) {
+    state.headingFrom = here;
+    return;
+  }
+  if (metersBetween(state.headingFrom, here) >= 5) {
+    state.travelHeading = bearingTo(state.headingFrom, here);
+    state.headingFrom = here;
+  }
+}
+
+// 指南針：Android 是 deviceorientationabsolute（alpha 是逆時針），iPhone 是 webkitCompassHeading（要先問）
+let compassListening = false;
+// 有些瀏覽器（iPhone、新版 Chrome）要先問；不給的話就收不到，自動改照走路方向轉
+function askCompass() {
+  const D = window.DeviceOrientationEvent;
+  if (!D) return;
+  if (typeof D.requestPermission === "function") D.requestPermission().catch(() => {});
+  if (compassListening) return;
+  compassListening = true;
+  addEventListener("ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation", onOrientation);
+}
+
+function onOrientation(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === "number" && !Number.isNaN(e.webkitCompassHeading)) h = e.webkitCompassHeading;
+  else if (e.absolute && typeof e.alpha === "number") h = 360 - e.alpha;
+  if (h === null) return;
+  const turn = (screen.orientation?.angle ?? Number(window.orientation)) || 0; // 手機橫著拿的時候要再轉
+  state.compass = { heading: (h + turn + 360) % 360, at: Date.now() };
 }
 
 // ---- 即時連線 ----
@@ -1361,7 +1701,11 @@ async function enterGame() {
 
 $("bomb").addEventListener("click", toggleBomb);
 $("gps").addEventListener("click", toggleGps);
-$("recenter").addEventListener("click", () => fitCampus());
+$("follow").addEventListener("click", toggleFollow);
+$("recenter").addEventListener("click", () => {
+  stopFollow();
+  fitCampus();
+});
 $("menu-open").addEventListener("click", () => openDrawer());
 $("host-open").addEventListener("click", () => openDrawer(true));
 $("me-chip").addEventListener("click", () => openDrawer());

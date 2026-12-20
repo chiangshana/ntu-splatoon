@@ -258,12 +258,14 @@ button.link {
 .act {
   flex: 1;
   min-height: 46px;
+  padding: 0 6px;
   font-size: 15px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .act.square {
-  flex: 0 0 46px;
+  flex: 0 0 44px;
   padding: 0;
 }
 
@@ -347,8 +349,9 @@ button.link {
 }
 
 /* ---- 地圖上的東西（HTML 做的，點下去會穿過去打到建築） ---- */
+/* 不能自己設 position：MapLibre 靠 position: absolute 把標記放到對的位置，
+   改成 relative 的話，好幾個人的頭像會一個疊一個往下排（12/20 抓到的） */
 .avatar {
-  position: relative;
   display: grid;
   place-items: center;
   width: 36px;
@@ -421,6 +424,62 @@ button.link {
   to {
     transform: translateY(-4px);
   }
+}
+
+/* 丟漆彈的拋物線：一顆會發光的漆彈，後面拖一串小墨滴（位置在 play.js 的 throwArc 每一格算） */
+.fx {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ball {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 16%, var(--team) 46%);
+  box-shadow: 0 0 10px var(--team), 0 3px 5px rgb(0 0 0 / 35%);
+  will-change: transform;
+}
+
+.ball.bomb {
+  width: 36px;
+  height: 36px;
+}
+
+.ball-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--team);
+  opacity: 0.75;
+  animation: dot-fade 0.4s ease-out forwards;
+}
+
+@keyframes dot-fade {
+  to {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+/* 右上角的 👓 建築透視：開著的時候變隊伍的顏色 */
+.maplibregl-ctrl-group button.xray-btn {
+  font-size: 16px;
+  line-height: 29px;
+}
+
+.maplibregl-ctrl-group button.xray-btn.on {
+  background: var(--team);
 }
 
 /* 點下去的那一下：一圈擴散出去 */

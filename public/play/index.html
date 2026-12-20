@@ -20,6 +20,8 @@
   </head>
   <body>
     <div id="map" aria-label="台大校園 3D 地圖"></div>
+    <!-- 丟漆彈飛過去的拋物線動畫畫在這層（蓋在地圖上面，點下去會穿過去） -->
+    <div id="fx" class="fx" aria-hidden="true"></div>
 
     <!-- 上面那條：我是誰、第幾局剩多久、選單；墨水；四隊的分數 -->
     <header id="hud" class="hud" hidden>
@@ -41,13 +43,14 @@
     <!-- 跳出來的小訊息（打到哪棟、被擋下來、解鎖成就…） -->
     <div id="toasts" class="toasts" aria-live="polite"></div>
 
-    <!-- 下面那條：提示、超大水彈、GPS、回到校園 -->
+    <!-- 下面那條：提示、超大水彈、GPS、朝前、回到校園 -->
     <footer id="actions" class="actions" hidden>
       <p id="hint" class="hint">點白色的建築噴漆，從 1 樓往上塗</p>
       <div class="action-row">
         <button id="bomb" class="act bomb" type="button">💣 超大水彈</button>
         <button id="gps" class="act" type="button">📍 GPS</button>
-        <button id="recenter" class="act square" type="button" title="回到整個校園" aria-label="回到整個校園">🧭</button>
+        <button id="follow" class="act square" type="button" title="朝前：地圖跟著你、朝前面轉" aria-label="朝前模式" aria-pressed="false">🧭</button>
+        <button id="recenter" class="act square" type="button" title="回到整個校園" aria-label="回到整個校園">🗺️</button>
       </div>
     </footer>
 
@@ -153,7 +156,8 @@
           <li>別隊的建築打一發會洗掉一層，洗到白的就可以換你們塗</li>
           <li>💣 <b>超大水彈</b>：先按按鈕，再點地圖，附近好幾棟一起塗一層</li>
           <li>墨水會自己慢慢回</li>
-          <li>開 📍 <b>GPS</b> 走路，腳下會留下一路漆（不花墨水，一個算 1 分）</li>
+          <li>開 📍 <b>GPS</b> 走路，腳下會留下一路漆（不花墨水，一個算 1 分）；腳下那一圈是射程，只能丟到圈圈裡</li>
+          <li>🧭 <b>朝前</b>：地圖跟著你、朝你面向的方向轉；👓（右上角）<b>建築透視</b>：被建築擋住的時候按</li>
         </ol>
         <p class="small">兩隻手指可以轉地圖、上下推可以改傾斜的角度。</p>
         <button id="help-close" type="button" class="primary">開始！</button>
