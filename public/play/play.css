@@ -1,0 +1,775 @@
+/* NTU Splatoon 3D 版的顏色跟排版。地圖佔滿整個畫面，上下兩條、選單、對話框都浮在地圖上面 */
+
+:root {
+  --ink: #111827;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --soft: #f3f4f6;
+  --primary: #2563eb;
+  --error: #dc2626;
+  --boss: #7c3aed;
+  --team: #6b7280; /* 登入之後換成自己隊的顏色（play.js 會設） */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* 有 hidden 的東西一律藏起來。不加的話，下面有寫 display 的（選單、對話框）藏不起來，會隱形擋住地圖跟按鈕 */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #eef2f6;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#map {
+  position: fixed;
+  inset: 0;
+}
+
+button,
+.btn,
+select,
+input {
+  font: inherit;
+}
+
+button,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+button.primary,
+.btn.primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+button.ghost {
+  background: var(--soft);
+}
+
+button.link {
+  border: 0;
+  background: none;
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 18px;
+}
+
+.note,
+.small {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.error {
+  min-height: 1em;
+  margin: 0;
+  color: var(--error);
+  font-size: 13px;
+}
+
+/* ---- 上面那條 ---- */
+.hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: grid;
+  gap: 6px;
+  padding: calc(8px + var(--safe-top)) 10px 8px;
+  background: linear-gradient(#fffffff2, #ffffffd9);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 12%);
+  pointer-events: none; /* 空白的地方點下去要穿到地圖 */
+}
+
+.hud > * {
+  pointer-events: auto;
+}
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.me-chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 4px 10px 4px 4px;
+  border: 2px solid var(--team);
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.me-chip #me-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.me-face {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--team);
+  font-size: 17px;
+}
+
+.round-chip {
+  flex: 1 0 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.round-chip.urgent {
+  background: #fee2e2;
+  color: var(--error);
+}
+
+.host-btn {
+  border-color: var(--error);
+}
+
+.ink {
+  position: relative;
+  height: 18px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--soft);
+}
+
+.ink-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--team);
+  transition: width 0.3s;
+}
+
+#ink-text {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+}
+
+.scores {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scores li {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--team);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.scores li.mine {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+/* ---- 下面那條 ---- */
+.actions {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px calc(10px + var(--safe-bottom));
+  background: linear-gradient(#ffffffd9, #fffffff2);
+  box-shadow: 0 -2px 10px rgb(0 0 0 / 10%);
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+}
+
+.act {
+  flex: 1;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.act.square {
+  flex: 0 0 46px;
+  padding: 0;
+}
+
+.act.on {
+  border-color: var(--team);
+  background: var(--team);
+  color: #fff;
+}
+
+.act.cooling {
+  opacity: 0.6;
+}
+
+/* MapLibre 的放大縮小、指北針、出處：往上挪，不要被下面那條蓋住 */
+.maplibregl-ctrl-bottom-right,
+.maplibregl-ctrl-bottom-left {
+  bottom: calc(118px + var(--safe-bottom));
+}
+
+.maplibregl-ctrl-top-right {
+  top: calc(132px + var(--safe-top));
+}
+
+/* 瞄準水彈的時候游標變十字 */
+.aiming .maplibregl-canvas-container {
+  cursor: crosshair;
+}
+
+/* ---- 跳出來的小訊息 ---- */
+/* 手機：靠左放，右邊留位置給地圖的 + − 按鈕 */
+.toasts {
+  position: fixed;
+  top: calc(128px + var(--safe-top));
+  left: 10px;
+  right: 58px;
+  z-index: 8;
+  display: grid;
+  gap: 6px;
+  max-width: 420px;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 8px 12px;
+  border-left: 5px solid var(--muted);
+  border-radius: 10px;
+  background: #fffffff5;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 18%);
+  font-size: 14px;
+  line-height: 1.45;
+  animation: toast-in 0.18s ease-out;
+}
+
+.toast.good {
+  border-color: #16a34a;
+}
+
+.toast.warn {
+  border-color: #f59e0b;
+}
+
+.toast.error {
+  border-color: var(--error);
+}
+
+.toast.boss {
+  border-color: var(--boss);
+  font-weight: 700;
+}
+
+.toast.out {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+
+/* ---- 地圖上的東西（HTML 做的，點下去會穿過去打到建築） ---- */
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--team);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+  pointer-events: none;
+}
+
+.avatar.me {
+  width: 42px;
+  height: 42px;
+  border-width: 4px;
+  box-shadow: 0 0 0 3px #fff, 0 3px 10px rgb(0 0 0 / 45%);
+}
+
+.avatar-face {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.avatar.me .avatar-face {
+  font-size: 23px;
+}
+
+.avatar-name {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 3px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--team);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.boss-tag {
+  padding: 3px 8px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--team, var(--boss));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ping-tag {
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: ping-bob 1s ease-in-out infinite alternate;
+}
+
+@keyframes ping-bob {
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+/* 點下去的那一下：一圈擴散出去 */
+.splash {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--team);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: splash 0.5s ease-out forwards;
+}
+
+.splash.bomb {
+  width: 60px;
+  height: 60px;
+  border-width: 5px;
+}
+
+@keyframes splash {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* ---- 選單 ---- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: rgb(0 0 0 / 30%);
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  width: min(88vw, 360px);
+  padding: calc(12px + var(--safe-top)) 14px calc(16px + var(--safe-bottom));
+  overflow-y: auto;
+  background: #fff;
+  box-shadow: -4px 0 20px rgb(0 0 0 / 20%);
+}
+
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drawer h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.drawer h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.drawer section {
+  display: grid;
+  gap: 6px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.row.check {
+  justify-content: flex-start;
+}
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-row > * {
+  flex: 1;
+}
+
+.btn-col {
+  display: grid;
+  gap: 6px;
+}
+
+.boss-list,
+.mission-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.boss-list button {
+  display: grid;
+  justify-items: start;
+  width: 100%;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 2px dashed var(--team, var(--boss));
+  text-align: left;
+}
+
+.boss-list .status,
+.mission-list .status {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.bar {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--soft);
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--team, var(--boss));
+}
+
+.mission-list li {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: 14px;
+}
+
+.mission-list li.done {
+  background: #dcfce7;
+}
+
+/* 主持人那塊 */
+.host-box {
+  padding: 10px 12px;
+  border: 1px dashed var(--error);
+  border-radius: 10px;
+}
+
+.next-boss {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.next-boss legend {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.next-boss-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 14px;
+}
+
+.next-boss-picks {
+  display: grid;
+  gap: 6px;
+}
+
+.next-boss-picks[hidden] {
+  display: none;
+}
+
+.next-boss-picks select {
+  width: 100%;
+  padding: 6px;
+}
+
+.end-round {
+  border: 1px dashed var(--error);
+  color: var(--error);
+  font-weight: 700;
+}
+
+/* ---- 對話框（進場、設密碼、怎麼玩、結算） ---- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgb(15 23 42 / 45%);
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.card {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 400px);
+  padding: 20px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 25%);
+}
+
+.card[hidden] {
+  display: none;
+}
+
+.card h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.card p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.card label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card input,
+.card select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-weight: 400;
+}
+
+.name-row {
+  display: flex;
+  gap: 6px;
+}
+
+.name-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.name-row button {
+  flex: 0 0 auto;
+}
+
+.tag3d {
+  padding: 0 8px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #ff2a85, #00d4ff, #84cc16, #ff6b00);
+  color: #fff;
+  font-size: 16px;
+  vertical-align: middle;
+}
+
+.help-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.winner {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.result-teams,
+.result-mvp {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result-teams li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--team);
+  color: #fff;
+  font-weight: 700;
+}
+
+.result-mvp li {
+  font-size: 14px;
+}
+
+/* 電腦螢幕寬的時候：上面那條不用佔滿 */
+@media (min-width: 900px) {
+  .hud {
+    right: auto;
+    width: 440px;
+    margin: 10px;
+    padding: 10px;
+    border-radius: 14px;
+  }
+
+  .actions {
+    right: auto;
+    left: 50%;
+    width: 460px;
+    margin-bottom: 10px;
+    border-radius: 14px;
+    transform: translateX(-50%);
+  }
+
+  /* 電腦：放在上面那塊的下面 */
+  .toasts {
+    top: 160px;
+    left: 10px;
+    right: auto;
+    width: 440px;
+  }
+
+  .maplibregl-ctrl-top-right {
+    top: 10px;
+  }
+
+  .maplibregl-ctrl-bottom-right,
+  .maplibregl-ctrl-bottom-left {
+    bottom: 0;
+  }
+}

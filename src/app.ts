@@ -39,16 +39,38 @@ const cors: RequestHandler = (req, res, next) => {
   next();
 };
 
-// demo 頁面（public/ 資料夾）跟它用到的地圖套件 Leaflet
+// 網頁（public/ 資料夾）跟它們用到的地圖套件：2D 頁用 Leaflet，3D 版（public/play/）用 MapLibre
 // 不管是從 src/ 還是編譯好的 dist/ 跑，往上一層都是專案資料夾
 const PUBLIC_DIR = join(__dirname, "../public");
 const LEAFLET_DIR = dirname(require.resolve("leaflet/dist/leaflet.js"));
+// 3D 版要用的 MapLibre 是 12/20 才加的套件。用「複製新檔案到 app 資料夾」更新、沒有重跑 npm install 的話會沒有它，
+// 這時候不要整個開不起來：打開網址就照舊進 2D 版，開機的時候講一聲
+const MAPLIBRE_DIR = (() => {
+  try {
+    return dirname(require.resolve("maplibre-gl/dist/maplibre-gl.js"));
+  } catch {
+    return null;
+  }
+})();
+const HAS_3D = MAPLIBRE_DIR !== null && existsSync(join(PUBLIC_DIR, "play/index.html"));
+if (MAPLIBRE_DIR === null && existsSync(join(PUBLIC_DIR, "play/index.html"))) {
+  console.warn("找不到 3D 版要用的 maplibre-gl 套件，打開網址會先進 2D 版。在專案資料夾跑一次 npm install 就好");
+}
 
 export function createApp() {
   const app = express();
   app.use(cors);
+  // 打開網址（/）直接進 3D 版。網址後面的 ?admin=… 這些會一起帶過去
+  // 2D 頁還在，打 /index.html 就是（3D 版的選單裡也有一顆「切到 2D 版」）
+  if (HAS_3D) {
+    app.get("/", (req, res) => {
+      const query = req.originalUrl.includes("?") ? req.originalUrl.slice(req.originalUrl.indexOf("?")) : "";
+      res.redirect(302, `/play/${query}`);
+    });
+  }
   app.use(express.static(PUBLIC_DIR));
   app.use("/vendor/leaflet", express.static(LEAFLET_DIR));
+  if (MAPLIBRE_DIR) app.use("/vendor/maplibre", express.static(MAPLIBRE_DIR));
   app.use(express.json());
 
   // 看後端有沒有活著
@@ -69,7 +91,7 @@ export function createApp() {
   });
   // 加到手機主畫面要用的說明書（見 lib/manifest.ts）。有 3D 版（public/play/）的話，從主畫面打開就直接進 3D 版
   app.get("/manifest.webmanifest", (_req, res) => {
-    const startUrl = existsSync(join(PUBLIC_DIR, "play/index.html")) ? "/play/" : "/";
+    const startUrl = HAS_3D ? "/play/" : "/";
     res.set("Cache-Control", "no-cache").type("application/manifest+json").json(webManifest({ startUrl }));
   });
   // 把網址變成 QR code 的圖，大螢幕頁的「掃我加入」用：/qr.svg?text=https://...

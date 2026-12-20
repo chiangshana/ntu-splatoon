@@ -83,6 +83,7 @@
     line-height: 1.5;
   }
   th, td { padding: 4px 6px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  table.tight td { padding: 2px 6px; line-height: 1.4; }
   th { background: var(--soft); font-weight: 600; white-space: nowrap; }
   tr { break-inside: avoid; }
   thead { display: table-header-group; }
@@ -143,7 +144,7 @@
   <p class="title">NTU Splatoon</p>
   <p class="subtitle">進度與功能說明</p>
   <div class="teams"><span style="background:var(--pink)"></span><span style="background:var(--cyan)"></span><span style="background:var(--lime)"></span><span style="background:var(--orange)"></span></div>
-  <div class="date">2026 年 12 月 19 日更新</div>
+  <div class="date">2026 年 12 月 20 日更新</div>
   <div class="which">這份是 3D 版（<code>NTU Splatoon 3D</code> 資料夾，照組內規格書 v1.1 做的）的說明：塗建築的噴漆玩法、本局大魔王、大螢幕這些都在這裡。最早的格子版在另一個資料夾 <code>NTU Splatoon</code>，它的說明是 12/1 那份。</div>
   <div class="toc">
     <ol>
@@ -168,7 +169,7 @@
 <h1>一、這是什麼、做到哪了</h1>
 <p>簡單說，就是把台大校園變成一張大畫布。大家分成 4 隊，拿手機在校園裡用漆彈塗真實的建築：一棟要塗 5 層才算佔領，塗滿越多棟、地上留的水花越多，分數就越高。一局 15 分鐘，時間到分數高的那隊贏，然後地圖清空、開下一局。</p>
 <p>最早的玩法是把校園切成格子、走到哪塗到哪（格子版）。組內 12/01 定了規格書 v1.1，改成塗建築，後端做在 <code>NTU Splatoon 3D</code> 這個資料夾，就是這份說明在講的版本。格子玩法也還在，2D 頁可以切換。</p>
-<p>到 12/19 為止，後端照規格書做完了，又多了免密碼進場、角色跟隊友位置、大螢幕、成就跟任務、縮時回放、隊伍標記、加到手機主畫面、新手教學、本局大魔王，也放上雲端主機，有一個誰打開都能玩的固定網址了。3D 版的畫面（<code>/play/</code>）是前端同學在做的；在它接上這些新功能之前，用 2D 的 demo 頁也能把噴漆的玩法整套玩一遍。</p>
+<p>到 12/19 為止，後端照規格書做完了，又多了免密碼進場、角色跟隊友位置、大螢幕、成就跟任務、縮時回放、隊伍標記、加到手機主畫面、新手教學、本局大魔王，也放上雲端主機，有一個誰打開都能玩的固定網址了。12/20 把 3D 的遊戲畫面（<code>/play/</code>）也做好了：<b>打開網址就是白色的立體台大，點建築噴漆，顏色從 1 樓一層一層往上爬</b>。舊的 2D 頁還在（<code>/index.html</code>），新手教學、放隊伍標記這些目前只有 2D 頁有。</p>
 
 <table>
   <thead><tr><th>項目</th><th>狀態</th><th>時間</th><th>說明</th></tr></thead>
@@ -189,7 +190,8 @@
     <tr><td>新手教學、2D 頁也能噴漆</td><td><span class="badge done">完成</span></td><td>12/19</td><td>一步一步帶新玩家玩一次</td></tr>
     <tr><td>本局大魔王、主持人挑大魔王</td><td><span class="badge done">完成</span></td><td>12/19</td><td>要塗 15 層、塗滿 +50 分；主持人在網頁上就能挑</td></tr>
     <tr><td>放上雲端，有固定網址</td><td><span class="badge done">完成</span></td><td>12/19</td><td><code>https://ntu-splatoon.onrender.com</code>，不用有人開著電腦</td></tr>
-    <tr><td>3D 版畫面（<code>/play/</code>）接上 12/18 之後的新功能</td><td><span class="badge wip">等前端</span></td><td></td><td>接法都寫在 README 每一節的「給前端的對接」</td></tr>
+    <tr><td>3D 版畫面（打開網址就是）</td><td><span class="badge done">完成</span></td><td>12/20</td><td>白色立體建築、點了從 1 樓往上塗；大魔王、任務、主持人都有</td></tr>
+    <tr><td>3D 版加上新手教學、放隊伍標記</td><td><span class="badge todo">還沒做</span></td><td></td><td>現在要用 2D 頁（<code>/index.html</code>）</td></tr>
     <tr><td>格子版 12/01 的兩個修正搬過來</td><td><span class="badge todo">還沒做</span></td><td></td><td>墨水用完不開視野、正式模式只收手機 GPS</td></tr>
     <tr><td>在真的 Windows 電腦上試安裝檔</td><td><span class="badge todo">還沒做</span></td><td></td><td>我只有 Mac，要找用 Windows 的同學幫忙試</td></tr>
     <tr><td>遊戲數字（層數、分數、墨水、冷卻）</td><td><span class="badge talk">要討論</span></td><td></td><td>現在都是我先填的，試玩完再調</td></tr>
@@ -203,7 +205,7 @@
 <h2>最簡單：直接打開固定網址</h2>
 <div class="tip" style="font-size:12pt;text-align:center"><b>https://ntu-splatoon.onrender.com</b></div>
 <ul>
-  <li>12/19 起放在雲端主機上，手機、電腦打開就能玩，什麼都不用裝，也不用有人的電腦開著。是 https，手機 GPS、加到主畫面都能用，圖示加一次就一直能用。</li>
+  <li>12/19 起放在雲端主機上，手機、電腦打開就能玩，什麼都不用裝，也不用有人的電腦開著。是 https，手機 GPS、加到主畫面都能用，圖示加一次就一直能用。<b>打開就是 3D 版</b>；2D 版是 <code>/index.html</code>（3D 版的選單裡也有一顆「切到 2D 版」）。</li>
   <li>大螢幕：<code>https://ntu-splatoon.onrender.com/screen.html</code>（QR code 會指到這個網址）。主持人：後面加 <code>/?admin=主持人密碼</code>，密碼問負責架網站的人，<b>不要傳給別人</b>。</li>
   <li>大家玩的是同一局、同一份資料，誰在哪裡打開都一樣。自己開的 demo 就只有連到那台電腦的人在一起。</li>
   <li>免費方案 <b>15 分鐘沒人用會睡著</b>，下一個人打開要等大概 1 分鐘（會看到 Render 的等待畫面、或一直在載入，不是壞掉）。上台 demo 前自己先打開一次。</li>
@@ -281,9 +283,9 @@
 
 <!-- ================= 三 ================= -->
 <h1>三、怎麼玩</h1>
-<p>現在有兩種玩法，2D 頁右邊「點地圖的時候」可以切換：</p>
+<p>打開網址就是 3D 版，玩的是規格書 v1.1 的主要玩法：<b>🎨 噴漆</b>，塗建築。成就、本局任務、大魔王都是這個玩法的。2D 頁（<code>/index.html</code>）右邊「點地圖的時候」可以在兩種玩法之間切換：</p>
 <ul>
-  <li><b>🎨 噴漆（3D 畫布）</b>：規格書 v1.1 的主要玩法，塗建築。成就、本局任務、新手教學、大魔王都是這個玩法的。</li>
+  <li><b>🎨 噴漆（3D 畫布）</b>：跟 3D 版是同一張畫布，在 2D 頁噴的 3D 版也看得到。新手教學在 2D 頁。</li>
   <li><b>🚶 走路（格子）</b>：最早的格子玩法，走到哪塗到哪，還有技能、道具、神廟、交易。</li>
 </ul>
 <p>一局結束的時候，這局有人噴過漆就比噴漆的總分；大家都只走格子的話，就比格子數。下面的數字都是現在的設定，每個都可以改（第五節）。</p>
@@ -452,10 +454,31 @@
   <li>右邊（手機是地圖下面）有本局大魔王、我的角色、本局任務、成就、背包、排行榜、交易、動態。</li>
 </ul>
 
+<h2>3D 版怎麼操作（打開網址就是這個）</h2>
+<div class="side">
+  <div>
+    <ul>
+      <li><b>點白色的建築</b>噴一發：那棟外面會套一層你們隊的顏色，每一發從 1 樓往上爬一格，5 發蓋到屋頂就是塗滿。被別隊打的時候顏色一格一格往下掉，掉到白的就能換你們塗。</li>
+      <li>同一個人不能連打同一棟，畫面上會講原因，找隊友接力或先去打別棟。</li>
+      <li>水花留在那棟朝向你的牆腳；點在空地上就只留水花（也有分數）。</li>
+      <li>上面：我的角色、第幾局剩多久、墨水、四隊的分數（自己隊有黑框）。</li>
+      <li>下面：<b>💣 超大水彈</b>（先按，再點地圖丟出去，會顯示冷卻倒數；電腦按 B）、<b>📍 GPS</b>（地圖跟著你走、走路回墨水、留腳印）、<b>🧭</b> 回到整個校園。</li>
+      <li>兩隻手指可以轉地圖、上下推改傾斜，右上角有 + −。</li>
+      <li>大魔王是淡紫色那幾棟，上面掛「👹 館名 幾層/15」。</li>
+      <li>☰ 選單：本局大魔王（點名字地圖飛過去）、本局任務、換角色、讓不讓隊友看到我、設密碼、登出、加到主畫面、大螢幕、切到 2D 版。</li>
+      <li>打倒大魔王、隊友塗滿、完成任務、解鎖成就會跳訊息；隊友的位置跟隊友放的標記看得到。</li>
+      <li>手機太舊、沒有 WebGL 的話，會叫你改玩 2D 版。</li>
+    </ul>
+  </div>
+  <figure><img src="img/3d-phone.jpg" alt="手機上的 3D 版" /><figcaption>手機上的 3D 版：四隊塗了幾棟，層數不一樣高度就不一樣</figcaption></figure>
+</div>
+<figure><img src="img/3d-desktop.jpg" alt="電腦上的 3D 版" /><figcaption>電腦上的 3D 版（總圖附近）：粉紅的總圖塗滿了，旁邊幾棟塗到一半</figcaption></figure>
+
 <!-- ================= 四 ================= -->
 <h1>四、主持人跟大螢幕</h1>
 <h2>主持人</h2>
 <p>開 demo 的時候終端機會印一個後面帶 <code>?admin=…</code> 的網址，用它打開的就是主持人。自動打開的瀏覽器就是這個網址；手機版另外有一個 https 的主持人網址。雲端的固定網址是 <code>https://ntu-splatoon.onrender.com/?admin=主持人密碼</code>。打開之後網址列上的密碼會自己消失（存在那個分頁裡），分享螢幕的時候不會被看到。</p>
+<p>主持人網址打開的是 3D 版：上面多一顆 <b>🎤</b>，按了就是下面這塊（在選單最上面）。2D 頁（<code>/index.html?admin=…</code>）是在右邊上面，長得一樣，下面的圖是 2D 頁的。</p>
 <figure><img src="img/2d-host.jpg" alt="主持人打開的 2D 頁" /><figcaption>主持人打開的 2D 頁：右邊上面是「🎤 主持人」那塊，下面是「👹 本局大魔王」清單</figcaption></figure>
 <ol>
   <li>「下一局的大魔王」選一個：<b>隨機挑</b>（預設）、<b>我來選</b>（跑出兩個下拉選單，能當大魔王的 59 棟照筆畫排）、<b>不要</b>（下一局沒有大魔王）。</li>
@@ -537,7 +560,7 @@
 
 <div class="arch">
   <div class="row">
-    <div class="box client"><b>3D 版（/play/）</b>前端同學做的正式畫面</div>
+    <div class="box client"><b>3D 版（/play/）</b>打開網址就是，MapLibre 畫的立體建築</div>
     <div class="box client"><b>2D demo 頁</b>Leaflet 地圖，噴漆跟格子都能玩</div>
     <div class="box client"><b>大螢幕</b>/screen.html，觀戰連線</div>
   </div>
@@ -576,6 +599,7 @@
     <tr><td>embedded-postgres</td><td>17.10</td><td>demo 用的內建資料庫，不用裝 Docker</td></tr>
     <tr><td>zod</td><td>4.6</td><td>檢查前端送來的資料格式</td></tr>
     <tr><td>jsonwebtoken</td><td>9</td><td>登入通行證（JWT）</td></tr>
+    <tr><td>MapLibre GL</td><td>5.24</td><td>3D 版的地圖（用手機的 WebGL 把建築拉高）</td></tr>
     <tr><td>Leaflet</td><td>1.9</td><td>2D demo 頁跟大螢幕的地圖</td></tr>
     <tr><td>qrcode-terminal</td><td>0.12</td><td>終端機跟大螢幕的 QR code</td></tr>
     <tr><td>cloudflared</td><td>2026.10.7</td><td>手機版的 https 通道，第一次用會自動下載</td></tr>
@@ -607,7 +631,7 @@
     <tr><td><code>src/domain/</code></td><td>純計算：<code>paint.ts</code>（噴漆規則）、<code>bosses.ts</code>、<code>achievements.ts</code>、<code>missions.ts</code>、<code>tutorial.ts</code>、<code>pings.ts</code>、<code>replay.ts</code>、<code>names.ts</code>、<code>geo.ts</code>、<code>polygon.ts</code>…</td></tr>
     <tr><td><code>src/lib/</code></td><td>錯誤格式、密碼打亂（scrypt）、通行證（JWT）、QR code、加到主畫面的說明書</td></tr>
     <tr><td><code>prisma/</code></td><td>資料表長怎樣（<code>schema.prisma</code>）、怎麼一步一步改過來的（<code>migrations/</code>，9 個）、初始資料（<code>seed.ts</code>、<code>landmarks.ts</code>）</td></tr>
-    <tr><td><code>public/</code></td><td>2D demo 頁（<code>index.html</code>、<code>demo.js</code>）、大螢幕（<code>screen.*</code>）、加到主畫面（<code>pwa.js</code>、<code>sw.js</code>、<code>icons/</code>）；3D 版放 <code>public/play/</code></td></tr>
+    <tr><td><code>public/</code></td><td>3D 版（<code>play/</code>：<code>index.html</code>、<code>play.js</code>、<code>play.css</code>）、2D demo 頁（<code>index.html</code>、<code>demo.js</code>）、大螢幕（<code>screen.*</code>）、加到主畫面（<code>pwa.js</code>、<code>sw.js</code>、<code>icons/</code>）</td></tr>
     <tr><td><code>scripts/</code></td><td>一鍵 demo（<code>demo.ts</code>）、手機版通道（<code>tunnel.ts</code>）、打包（<code>share.ts</code>、<code>build-windows.ts</code>）、這份說明（<code>guide-pdf.ts</code>）、抓 OSM 資料、端到端跟壓力測試</td></tr>
     <tr><td><code>docs/guide.html</code></td><td>這份說明的原稿</td></tr>
   </tbody>
@@ -642,7 +666,7 @@
   <li>手機版多做幾件事：下載固定版本的 cloudflared、開臨時通道（走 HTTP/2，不走比較容易被擋的 QUIC）、確認真的連得到，才把網址跟 QR code 印出來。</li>
   <li>雲端主機：現在放在 Render（後端，免費方案、新加坡）加 Neon（資料庫，免費的 PostgreSQL，Render 免費的資料庫 30 天就會被刪掉）。設定寫在專案的 <code>render.yaml</code>，步驟在 README 的「放到雲端主機」。程式放在 GitHub 的私人 repo，一更新 Render 就會自己重新部署。</li>
   <li>換別家主機的話：建置用 <code>npm ci --include=dev &amp;&amp; npm run build</code>，開機用 <code>npm run start:cloud</code>，健康檢查看 <code>/health</code>。環境變數要設 <code>DATABASE_URL</code>、<code>JWT_SECRET</code>、<code>ADMIN_KEY</code>、<code>NODE_ENV=production</code>。</li>
-  <li>雲端主機只能開 1 台：一局的計時、即時連線、擋亂試密碼、隊伍標記都記在那一台的記憶體裡，開兩台的話大家會看到不一樣的東西。前端的 <code>/play/</code> 放進 <code>public/</code> 一起上去，就不用處理跨網域。</li>
+  <li>雲端主機只能開 1 台：一局的計時、即時連線、擋亂試密碼、隊伍標記都記在那一台的記憶體裡，開兩台的話大家會看到不一樣的東西。3D 版（<code>public/play/</code>）跟後端一起上去，就不用處理跨網域。</li>
 </ul>
 
 <!-- ================= 七 ================= -->
@@ -724,13 +748,14 @@
 </table>
 <p>噴漆被擋下來不算出錯：回覆的 <code>blockedBuildings</code> 會寫是哪棟、為什麼（<code>CONSECUTIVE_HIT</code> 連打、<code>ALREADY_FULL</code> 已經塗滿、<code>BUILDING_COOLDOWN</code> 保護期、<code>SHIELDED</code> 護盾），跟一句中文提示。</p>
 
-<h2>3D 版（/play/）要接的地方</h2>
-<p>規格書的部分（噴漆、畫布、分數）已經接好了。12/18 之後加的功能，README 每一節最後都有一段「給前端（/play/）的對接」，2D 頁也都照著做好了可以參考：</p>
+<h2>3D 版（/play/）怎麼做的、還可以加什麼</h2>
+<p>12/20 做好的，程式在 <code>public/play/</code>，<code>play.js</code> 每一段都有寫在幹嘛：</p>
 <ul>
-  <li>進場畫面改成「名字先幫你取好、密碼可填可不填」（<code>/auth/name</code>、<code>/auth/guest</code>），通行證存在 <code>localStorage</code>，收到 401 才丟掉。</li>
-  <li>送位置帶 <code>claimGrid: false</code>，不然會順便塗 2D 的格子、被扣墨水。</li>
-  <li>角色跟隊友位置、隊伍標記（長按跳選單）、成就跟任務的通知、新手教學卡片、大魔王的標示、結算畫面要不要放回放、加到主畫面（<code>&lt;head&gt;</code> 加幾行）。</li>
-  <li>名字都是玩家自己打的，畫在畫面上的時候當成文字放，不要直接塞進 HTML。</li>
+  <li>建築：<code>GET /map/buildings</code> 給的地面形狀用 MapLibre 的 <code>fill-extrusion</code> 拉高成白色的一層；有漆的建築另外一層，形狀往外擴 1.2%，高度＝地面＋樓高 × <code>hp / maxHp</code>（規格書第 8 節），變高變低有動畫。</li>
+  <li>水花：用後端給的 <code>seed</code> 跑 mulberry32 畫出不規則的形狀，每支手機一樣。</li>
+  <li>點到建築：用 <code>queryRenderedFeatures</code> 知道是哪棟，噴的位置放在那棟朝向鏡頭那面的牆腳外面一點（後端放寬 60 公尺內都算打到）。</li>
+  <li>跟 2D 頁一樣接：進場（<code>/auth/name</code>、<code>/auth/guest</code>，通行證存同一個地方）、<code>paint:shoot</code>、<code>canvas:painted</code>、<code>round:ended</code>、成就、任務、隊友位置、隊伍標記（只顯示）、主持人結束這一局、加到主畫面。送位置帶 <code>claimGrid: false</code>。</li>
+  <li>還可以加的：新手教學卡片、長按放隊伍標記、結算畫面放縮時回放、角色換成 3D 模型、標記在畫面外的時候邊邊放箭頭。接法都寫在 README 每一節最後的「給前端（/play/）的對接」，2D 頁都做好了可以照抄。</li>
 </ul>
 
 <!-- ================= 八 ================= -->
@@ -764,22 +789,23 @@
 
 <!-- ================= 九 ================= -->
 <h1>九、測過哪些東西</h1>
-<p>12/19 全部重跑了一次：單元測試 174 個、端到端 269 個檢查都過，壓力測試沒有 500。打包好的安裝檔用一樣的方法在 Mac 上裝一份來跑，也是全部都過；透過手機版的 https 網址也整套跑過一次。正式網址只看不寫（免得大家要玩的資料庫裡有測試資料），整套流程是先在自己電腦上照雲端的做法跑的。還沒測到的是真的 Windows 電腦，跟拿真的手機在校園實地玩。</p>
+<p>12/20 做好 3D 版之後又全部重跑了一次：單元測試 174 個、端到端 276 個檢查都過，壓力測試沒有 500；3D 版用 Chrome 模擬手機實際點了 30 項。正式網址只看不寫（免得大家玩的資料庫裡有測試資料）。還沒測到的是真的 Windows 電腦，跟拿真的手機在校園實地玩。</p>
 <table>
   <thead><tr><th>測什麼</th><th>怎麼測</th><th>結果</th><th>日期</th></tr></thead>
   <tbody>
     <tr><td>單元測試：格子、校園邊界、技能、噴漆規則跟分數、多邊形、名字、成就、任務、回放、標記、教學、大魔王…</td><td><code>npm test</code>，不用資料庫，一秒內跑完</td><td>174 個全過</td><td class="nowrap">12/19</td></tr>
-  <tr><td>端到端：幾個玩家把整個遊戲走一遍（規格書第 9 節的聯合驗收也在裡面）</td><td><code>scripts/smoke.ts</code>，真的去叫 API 跟 Socket.IO</td><td>269 個檢查全過</td><td>12/19</td></tr>
+  <tr><td>端到端：幾個玩家把整個遊戲走一遍（規格書第 9 節的聯合驗收也在裡面）</td><td><code>scripts/smoke.ts</code>，真的去叫 API 跟 Socket.IO</td><td>276 個檢查全過</td><td>12/20</td></tr>
     <tr><td>壓力：好幾個人同時對同一棟噴、丟水彈</td><td><code>scripts/stress.ts</code></td><td>沒有 500，建築層數都合理</td><td>12/19</td></tr>
     <tr><td>手機版網址</td><td>真的開 Cloudflare 通道，透過 https 跑端到端；模擬一支 iPhone 從大螢幕 QR code、取名字、GPS 到噴漆</td><td>260 個全過；GPS、加到主畫面、噴漆都正常</td><td>12/19</td></tr>
     <tr><td>雲端（Render + Neon）</td><td>自己電腦照 Render 的做法建置、用正式環境開機跑端到端；正式網址只看不寫（每一頁、QR code、即時連線、手機首頁）</td><td>260 個全過；沒設密碼會拒絕開機；正式網址都正常</td><td>12/19</td></tr>
-    <tr><td>打包好的安裝檔</td><td>用一樣的做法裝一份 Mac 版的跑端到端</td><td>269 個全過，套件沒有少</td><td>12/19</td></tr>
+    <tr><td>打包好的安裝檔</td><td>用一樣的做法裝一份 Mac 版的跑端到端跟 3D 頁</td><td>276 個、3D 頁 30 項全過，套件沒有少</td><td>12/20</td></tr>
+    <tr><td>3D 版</td><td>Chrome 模擬 iPhone，三支手機加一台電腦一起玩：點建築、隊友接力、別隊洗、水彈、主持人結束這局、重新整理</td><td>30 項全過：顏料長到對的高度、兩支手機同步、網頁沒有錯誤</td><td>12/20</td></tr>
     <tr><td>進場畫面的密碼</td><td>Chrome 模擬手機：不填直接玩、填了密碼進場、別支手機用名字＋密碼登回去、密碼錯、撞名、太短</td><td>都對；登回去是同一個角色</td><td>12/19</td></tr>
     <tr><td>主持人挑大魔王</td><td>Chrome 實際操作：三種選法、按取消、沒選就按、一般人看不到、手機排版</td><td>都對</td><td>12/19</td></tr>
     <tr><td>本局大魔王</td><td>2D 頁跟大螢幕一起開，兩個人接力打到 15 層</td><td>加 50 分、跳大字、結算、回放都對</td><td>12/19</td></tr>
-    <tr><td>新手教學</td><td>Chrome 照卡片做到畢業；手機排版、點兩下放大</td><td>都對</td><td>12/19</td></tr>
+
     <tr><td>舊資料升級</td><td>拿舊版的資料庫開新版</td><td>自動升級，舊帳號登得進去，教學不會突然跳出來</td><td>12/19</td></tr>
-    <tr><td>加到主畫面、隊伍標記</td><td>Chrome 實際操作；兩個同隊的頁面互標</td><td>都對</td><td>12/19</td></tr>
+    <tr><td>新手教學、加到主畫面、隊伍標記</td><td>Chrome 照卡片做到畢業、實際安裝；兩個同隊的頁面互標</td><td>都對</td><td>12/19</td></tr>
     <tr><td>縮時回放</td><td>四個人同時打同一棟，播完對照畫布</td><td>每一棟都一模一樣</td><td>12/18</td></tr>
     <tr><td>安裝檔、<code>setup.bat</code> 在 Windows 上</td><td>還沒測</td><td>我只有 Mac，要找同學試</td><td></td></tr>
   </tbody>
@@ -794,11 +820,12 @@
 
 <!-- ================= 十 ================= -->
 <h1>十、每次更新做了什麼</h1>
-<p>從 11/04 寫第一版 README 到 12/19，一共更新了 25 次，細節都記在專案裡的 <code>CHANGELOG.md</code>。</p>
+<p>從 11/04 寫第一版 README 到 12/20，一共更新了 26 次，細節都記在專案裡的 <code>CHANGELOG.md</code>。</p>
 <table>
   <thead><tr><th>日期</th><th>做了什麼</th><th>重點</th></tr></thead>
   <tbody>
-    <tr><td class="nowrap">12/19</td><td>進場的密碼可填可不填、主持人按鈕講清楚</td><td>組員 12/11、12/12 提的：預設名字＋選填密碼；拍攝時主持人按一下就開新的一局</td></tr>
+    <tr><td class="nowrap">12/20</td><td>打開網址就是 3D 版了</td><td>白色立體建築，點了從 1 樓往上塗；大魔王、任務、主持人都有；2D 版移到 <code>/index.html</code></td></tr>
+    <tr><td>12/19</td><td>進場的密碼可填可不填、主持人按鈕講清楚</td><td>組員 12/11、12/12 提的：預設名字＋選填密碼；拍攝時主持人按一下就開新的一局</td></tr>
     <tr><td>12/19</td><td>放上雲端，有固定網址</td><td>Render + Neon 免費方案（<code>render.yaml</code>）；程式放上 GitHub 的私人 repo</td></tr>
     <tr><td>12/19</td><td>這份說明改成 3D 版</td><td>原稿放進專案（<code>docs/guide.html</code>），<code>npm run guide</code> 就能重做</td></tr>
     <tr><td>12/19</td><td>主持人在網頁上挑大魔王</td><td>隨機挑、我來選、不要；重做安裝檔跟 zip，手機版網址整套測過</td></tr>
@@ -825,7 +852,7 @@
     <tr><td>11/04</td><td>第一版 README（後端規劃）</td><td>資料夾、分層、資料表、API</td></tr>
   </tbody>
 </table>
-<p class="note">3D 版的測試數量（12/01 開始）：單元測試 83 → 93 → 107 → 128 → 143 → 152 → 163 → 173 → 174 個；端到端檢查 133 → 152 → 173 → 204 → 227 → 232 → 244 → 259 → 260 → 269 個。</p>
+<p class="note">3D 版的測試數量（12/01 開始）：單元測試 83 → 93 → 107 → 128 → 143 → 152 → 163 → 173 → 174 個；端到端檢查 133 → 152 → 173 → 204 → 227 → 232 → 244 → 259 → 260 → 269 → 276 個。</p>
 
 <!-- ================= 十一 ================= -->
 <h1>十一、還有哪些限制、還沒做的</h1>
@@ -840,10 +867,11 @@
   <li>手機螢幕暗掉或切到別的 App，瀏覽器就拿不到 GPS。iPhone 從主畫面打開記不得瀏覽器裡的角色（要先設密碼）。</li>
   <li>2D 頁要切到噴漆才看得到大魔王打到幾層（不然要多下載 300 多 KB 的建築資料）。</li>
   <li>底圖直接用 OSM 的圖磚伺服器，試玩的人數應該沒問題，很多人同時用的話要換掉。</li>
+  <li>3D 版要手機有 WebGL，太舊的手機會叫他改玩 2D 版。建築很多，舊手機轉地圖的時候可能會有點卡。</li>
 </ul>
 <h2>還沒做的</h2>
 <ul>
-  <li>3D 版（<code>/play/</code>）接上 12/18 之後的新功能（第七節最後那段）。我手上沒有前端的檔案，所以安裝檔跟 zip 裡只有 2D 頁跟大螢幕，QR code 掃了也是進 2D 頁。</li>
+  <li>3D 版還沒有新手教學卡片、長按放隊伍標記、結算的縮時回放（第七節最後那段），這些現在要用 2D 頁。</li>
   <li>格子版 12/01 的兩個修正還沒搬過來：墨水用完不開視野、正式模式只收手機 GPS（<code>--gps-only</code>）。</li>
   <li>縮圈大逃殺任務：後端還沒有，現在是前端模擬的。</li>
   <li>建築的館名：規格書說第 3 順位要用原型裡的 45 棟對照表，我手上沒有原型，先空著，拿到再補，沒名字的建築會變少。</li>
@@ -859,7 +887,7 @@
 <!-- ================= 十二 ================= -->
 <h1>十二、遇到問題的時候</h1>
 <p>大部分的問題終端機都會印出原因。下面是比較常遇到的，都不行的話就把終端機截圖給我。</p>
-<table>
+<table class="tight">
   <thead><tr><th>看到什麼</th><th>為什麼</th><th>怎麼辦</th></tr></thead>
   <tbody>
     <tr><td>Windows 說「Windows 已保護您的電腦」</td><td>安裝檔沒有買數位簽章</td><td>按「其他資訊」再按「仍要執行」</td></tr>
@@ -871,6 +899,7 @@
     <tr><td>「3000 這個 port 已經有人在用了」</td><td>demo 已經開著，或別的程式用了 3000</td><td>先到那個終端機按 Ctrl+C 關掉舊的，或用 <code>PORT=3001 npm run demo</code></td></tr>
     <tr><td>同學用 192.168 開頭的網址連不進來</td><td>不在同一個 Wi-Fi、學校 Wi-Fi 擋裝置互連，或 node 連網路的時候按了拒絕</td><td>改用手機熱點，或直接用手機版（選 2）</td></tr>
     <tr><td>「通道沒開成功」或「Cloudflare 的通道斷掉了」</td><td>網路擋了 Cloudflare，或網路斷了一下</td><td>demo 還是開著；Ctrl+C 再選一次 2，網址會換新的，要重新傳給大家</td></tr>
+    <tr><td>點進去是 2D 版，或說「這台裝置開不了 3D」</td><td>開的是 <code>/index.html</code>、demo 是舊版；或是手機沒有 WebGL</td><td>網址後面不要加東西就是 3D 版，舊 demo 換新的安裝檔；沒有 WebGL 就玩 2D 版</td></tr>
     <tr><td>固定網址打開一直在載入，或是看到 Render 的等待畫面</td><td>免費方案 15 分鐘沒人用會睡著</td><td>等大概 1 分鐘就好；上台前自己先打開一次</td></tr>
     <tr><td>手機版網址打不開</td><td>demo 已經關了，或是舊的網址</td><td>網址每次開都會換，用終端機最新印的那個；或是直接用固定網址</td></tr>
     <tr><td>手機按 GPS 說只有 https 才給定位</td><td>用的是 192.168 開頭的 http 網址</td><td>改用手機版的 https 網址</td></tr>

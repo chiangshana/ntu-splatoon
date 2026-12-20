@@ -1,0 +1,187 @@
+<!doctype html>
+<!--
+  NTU Splatoon 3D 版（規格書 v1.1 第 8 節）：純白的台大，點建築噴漆，顏色從 1 樓一層一層往上爬
+  地圖是 MapLibre（WebGL），建築直接用後端給的 GeoJSON 拉高，不用下載 3D 模型
+  打開網址（/）就會進這頁；2D 頁還在 /index.html
+  會動的部分在 play.js，顏色、排版在 play.css
+-->
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>NTU Splatoon 3D</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="stylesheet" href="/vendor/maplibre/maplibre-gl.css" />
+    <link rel="stylesheet" href="play.css" />
+    <script src="/pwa.js"></script>
+  </head>
+  <body>
+    <div id="map" aria-label="台大校園 3D 地圖"></div>
+
+    <!-- 上面那條：我是誰、第幾局剩多久、選單；墨水；四隊的分數 -->
+    <header id="hud" class="hud" hidden>
+      <div class="hud-row">
+        <button id="me-chip" class="me-chip" type="button" title="我的角色">
+          <span id="me-face" class="me-face"></span><span id="me-name"></span>
+        </button>
+        <div id="round-chip" class="round-chip">載入中…</div>
+        <button id="host-open" class="icon-btn host-btn" type="button" title="主持人" hidden>🎤</button>
+        <button id="menu-open" class="icon-btn" type="button" title="選單" aria-label="選單">☰</button>
+      </div>
+      <div class="ink" title="墨水">
+        <div id="ink-fill" class="ink-fill"></div>
+        <span id="ink-text">墨水</span>
+      </div>
+      <ol id="scores" class="scores"></ol>
+    </header>
+
+    <!-- 跳出來的小訊息（打到哪棟、被擋下來、解鎖成就…） -->
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+
+    <!-- 下面那條：提示、超大水彈、GPS、回到校園 -->
+    <footer id="actions" class="actions" hidden>
+      <p id="hint" class="hint">點白色的建築噴漆，從 1 樓往上塗</p>
+      <div class="action-row">
+        <button id="bomb" class="act bomb" type="button">💣 超大水彈</button>
+        <button id="gps" class="act" type="button">📍 GPS</button>
+        <button id="recenter" class="act square" type="button" title="回到整個校園" aria-label="回到整個校園">🧭</button>
+      </div>
+    </footer>
+
+    <!-- 右邊滑出來的選單 -->
+    <div id="drawer-backdrop" class="backdrop" hidden></div>
+    <aside id="drawer" class="drawer" hidden>
+      <div class="drawer-head">
+        <h2>NTU Splatoon 3D</h2>
+        <button id="menu-close" class="icon-btn" type="button" aria-label="關掉選單">✕</button>
+      </div>
+
+      <section id="host-section" class="host-box" hidden>
+        <h3>🎤 主持人</h3>
+        <fieldset class="next-boss">
+          <legend>下一局的大魔王</legend>
+          <div class="next-boss-modes">
+            <label><input type="radio" name="next-boss" value="random" checked /> 隨機挑</label>
+            <label><input type="radio" name="next-boss" value="pick" /> 我來選</label>
+            <label><input type="radio" name="next-boss" value="none" /> 不要</label>
+          </div>
+          <div id="next-boss-picks" class="next-boss-picks" hidden></div>
+        </fieldset>
+        <button id="end-round" class="end-round" type="button">⏭ 結束這一局，馬上開新的一局</button>
+        <p class="note">不用等這局時間到。要開始拍、或大家都準備好的時候按：會先結算這一局，然後地圖清空、重新開始倒數。</p>
+      </section>
+
+      <section>
+        <h3>👹 本局大魔王</h3>
+        <ol id="boss-list" class="boss-list"></ol>
+        <p id="boss-note" class="note"></p>
+      </section>
+
+      <section>
+        <h3>🎯 本局任務</h3>
+        <ol id="mission-list" class="mission-list"></ol>
+      </section>
+
+      <section>
+        <h3>我的角色</h3>
+        <label class="row">角色<select id="avatar-select"></select></label>
+        <label class="row check"><input type="checkbox" id="share-toggle" /> 讓隊友看到我在哪</label>
+        <div class="btn-row">
+          <button id="bind-open" type="button">🔒 設密碼</button>
+          <button id="logout" type="button" class="ghost">登出</button>
+        </div>
+      </section>
+
+      <section>
+        <h3>其他</h3>
+        <div class="btn-col">
+          <button id="help-open" type="button">❓ 怎麼玩</button>
+          <button id="install" type="button" hidden>📲 加到主畫面</button>
+          <a class="btn" href="/screen.html" target="_blank" rel="noopener">📺 大螢幕（投影用）</a>
+          <a class="btn" href="/index.html">🗺 切到 2D 版</a>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 進場：名字先幫你取好，密碼可填可不填 -->
+    <div id="login" class="overlay" hidden>
+      <form id="guest-form" class="card">
+        <h1>NTU Splatoon <span class="tag3d">3D</span></h1>
+        <p>名字已經幫你取好了，直接按「開始玩」就好，不用註冊。這台裝置會記住你，下次打開直接進遊戲。</p>
+        <label>你的名字
+          <span class="name-row">
+            <input name="nickname" id="guest-name" required maxlength="20" autocomplete="off" />
+            <button type="button" id="reroll" class="ghost" title="換一個隨機的名字">🎲 換一個</button>
+          </span>
+        </label>
+        <label>密碼（可填可不填）
+          <input name="password" id="guest-password" type="password" minlength="4" maxlength="100" autocomplete="current-password" placeholder="不填也能玩" />
+        </label>
+        <p class="small">填了密碼（至少 4 個字），換手機也能用「名字＋密碼」登回同一個角色；設過密碼的人，打一樣的名字跟密碼就會登回去。</p>
+        <label>隊伍<select name="teamId" id="team-select"></select></label>
+        <button type="submit" class="primary">開始玩</button>
+        <p id="guest-error" class="error"></p>
+      </form>
+    </div>
+
+    <!-- 設密碼 -->
+    <div id="bind-dialog" class="overlay" hidden>
+      <form id="bind-form" class="card">
+        <h1 id="bind-title">設定密碼</h1>
+        <p id="bind-text">設了密碼，換手機也能用「名字＋密碼」登回這個角色。</p>
+        <label id="bind-old" hidden>舊密碼<input name="oldPassword" type="password" autocomplete="current-password" /></label>
+        <label>新密碼（至少 4 個字）<input name="password" type="password" required minlength="4" autocomplete="new-password" /></label>
+        <button type="submit" class="primary">儲存</button>
+        <p id="bind-error" class="error"></p>
+        <button type="button" id="bind-close" class="link">先不用</button>
+      </form>
+    </div>
+
+    <!-- 怎麼玩（第一次進來會自己跳出來） -->
+    <div id="help" class="overlay" hidden>
+      <div class="card">
+        <h1>怎麼玩</h1>
+        <ol class="help-list">
+          <li><b>點白色的建築</b>噴一發漆彈，它就會從 1 樓開始變成你們隊的顏色</li>
+          <li>一棟要 <b>5 發</b>才會從 1 樓塗到屋頂，塗滿才算佔領（+5 分）</li>
+          <li><b>同一個人不能連打同一棟</b>，找隊友接力，或先去打別棟再回來</li>
+          <li>別隊的建築打一發會洗掉一層，洗到白的就可以換你們塗</li>
+          <li>💣 <b>超大水彈</b>：先按按鈕，再點地圖，附近好幾棟一起塗一層</li>
+          <li>👹 <b>大魔王</b>（紫色那幾棟）要塗 15 層，塗滿 +50 分</li>
+          <li>墨水會自己慢慢回；開 📍 GPS 走路也會回、還會在地上留腳印</li>
+        </ol>
+        <p class="small">兩隻手指可以轉地圖、上下推可以改傾斜的角度。</p>
+        <button id="help-close" type="button" class="primary">開始！</button>
+      </div>
+    </div>
+
+    <!-- 一局結束 -->
+    <div id="round-end" class="overlay" hidden>
+      <div class="card">
+        <h1 id="round-end-title"></h1>
+        <p id="round-end-winner" class="winner"></p>
+        <ol id="round-end-teams" class="result-teams"></ol>
+        <p class="small">這局 MVP</p>
+        <ol id="round-end-mvp" class="result-mvp"></ol>
+        <p id="round-end-bosses" class="small" hidden></p>
+        <button id="round-end-close" type="button" class="primary">開始下一局</button>
+      </div>
+    </div>
+
+    <!-- 手機不支援 WebGL 的時候 -->
+    <div id="no-3d" class="overlay" hidden>
+      <div class="card">
+        <h1>這台裝置開不了 3D</h1>
+        <p>瀏覽器沒有 WebGL（太舊的手機、或是瀏覽器把它關掉了）。可以先玩 2D 版，玩法一樣。</p>
+        <a class="btn primary" href="/index.html">改玩 2D 版</a>
+      </div>
+    </div>
+
+    <script src="/vendor/maplibre/maplibre-gl.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="play.js"></script>
+  </body>
+</html>

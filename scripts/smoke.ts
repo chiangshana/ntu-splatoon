@@ -131,6 +131,18 @@ async function main() {
     const res = await fetch(BASE + path);
     check(`demo 頁面要用的 ${path} 拿得到`, res.ok, res.status);
   }
+  // 3D 版（public/play/）有放的話：打開網址（/）要直接轉去 /play/，網址後面的 ?admin=… 要跟著帶過去
+  if ((await fetch(BASE + "/play/index.html", { method: "HEAD" })).ok) {
+    for (const path of ["/play/", "/play/play.js", "/play/play.css", "/vendor/maplibre/maplibre-gl.js", "/vendor/maplibre/maplibre-gl.css", "/index.html"]) {
+      const res = await fetch(BASE + path);
+      check(`3D 頁面要用的 ${path} 拿得到`, res.ok, res.status);
+    }
+    const home = await fetch(BASE + "/?admin=abc123", { redirect: "manual" });
+    check("打開網址（/）會轉去 3D 版，?admin= 有跟著帶過去", home.status === 302 && home.headers.get("location") === "/play/?admin=abc123", {
+      status: home.status,
+      location: home.headers.get("location"),
+    });
+  }
 
   // ---- 登入 ----
   const a1 = await api("POST", "/auth/login", null, { nickname: "alice", password: "pass1234", teamId: RED });

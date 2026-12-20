@@ -117,6 +117,14 @@ function installPackages(): void {
   // npm 在 Mac 上做的 .bin 捷徑在 Windows 上不能用，demo 也用不到
   rmSync(join(APP, "node_modules/.bin"), { recursive: true, force: true });
 
+  // 3D 版的 MapLibre 只用得到 dist 裡編譯好的 maplibre-gl.js 跟 .css，其他（原始碼、除錯版、.map 檔）快 40 MB，不用包
+  const maplibre = join(APP, "node_modules/maplibre-gl");
+  if (existsSync(maplibre)) {
+    rmSync(join(maplibre, "src"), { recursive: true, force: true });
+    const keep = new Set(["maplibre-gl.js", "maplibre-gl.css", "LICENSE.txt", "package.json"]);
+    for (const file of readdirSync(join(maplibre, "dist"))) if (!keep.has(file)) rmSync(join(maplibre, "dist", file), { recursive: true, force: true });
+  }
+
   if (!CHECK) {
     // 只留 Windows 用的 Prisma 檔案；Prisma 指令本身那份也放一個 Windows 的
     for (const file of findFiles(join(APP, "node_modules"), isMacPrismaEngine)) rmSync(file);
@@ -162,6 +170,9 @@ function checkFiles(): void {
     join(APP, "node_modules/tsx/package.json"),
     join(APP, "scripts/demo.ts"),
     join(APP, "NTU-Splatoon-guide.pdf"),
+    join(APP, "public/play/index.html"),
+    join(APP, "node_modules/maplibre-gl/dist/maplibre-gl.js"),
+    join(APP, "node_modules/maplibre-gl/dist/maplibre-gl.css"),
   ];
   const missing = must.filter((file) => !existsSync(file));
   if (missing.length) throw new Error(`少了這些檔案：\n${missing.join("\n")}`);

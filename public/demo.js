@@ -451,7 +451,7 @@ async function clearMyPing() {
 // ---- 噴漆模式：3D 畫布（規格書 v1.1）的 2D 版 ----
 // 建築照這局的狀態塗顏色（跟大螢幕一樣），點建築就是噴一發（paint:shoot），B 鍵丟超大水彈
 // 開著 GPS 走路的話，每隔一下會自動留一個走路軌跡（TRAIL）
-// 正式的 3D 版是前端同學的 /play/，這裡是讓這台電腦也能玩、能測任務、成就、新手教學
+// 3D 版在 /play/（打開網址就是），這裡是 2D 的平面地圖，一樣能噴、能測任務、成就、新手教學
 
 // 建築的樣子：白的是還沒人塗；有人塗就是那隊的顏色，塗越多層越濃；塗滿的外框加粗
 // 這局的大魔王外框是虛線（還沒人塗是紫色的）。dashArray 一定要給，不然換局之後虛線會留著（setStyle 只會蓋掉有給的）
@@ -878,7 +878,7 @@ $("avatar-select").addEventListener("change", (e) => saveMySettings({ avatar: e.
 $("tutorial-open").addEventListener("click", openTutorial);
 
 // ---- 成就跟本局任務 ----
-// 大部分是 3D 畫布（噴漆）的，這頁切到「🎨 噴漆」也拿得到。/play/ 可以參考這裡的接法：
+// 大部分是 3D 畫布（噴漆）的，這頁切到「🎨 噴漆」也拿得到。/play/play.js 也是照這裡接的：
 // 進遊戲、換局、收到自己的 achievement:unlocked 或 mission:completed，就重新拿一次 GET /players/me/progress
 
 async function loadProgress() {

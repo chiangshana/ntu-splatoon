@@ -250,12 +250,12 @@ async function main() {
 
     await waitForServer(server);
     const url = `http://localhost:${PORT}`;
-    // 有 3D 版（前端同學做的 public/play）就先開 3D 版，2D 版還是在網址最後面不加 /play/ 的地方
+    // 有 3D 版（public/play/）就先開 3D 版；2D 版還在，網址是 /index.html（打開 / 會直接轉去 3D 版）
     const page = existsSync(join(ROOT, "public/play/index.html")) ? "/play/" : "/";
     const hostUrl = `${url}${page}?admin=${adminKey}`;
     console.log("\n==============================================");
     console.log(` demo 開好了：${url}${page}`);
-    if (page !== "/") console.log(` 原本的 2D 版：${url}/`);
+    if (page !== "/") console.log(` 原本的 2D 版：${url}/index.html`);
     const lans = lanUrls();
     for (const lan of lans) console.log(` 同一個 Wi-Fi 的人可以開：${lan}${page}`);
     // 大螢幕頁的 QR code 是照打開它的網址產生的，所以要用別人連得到的網址開
