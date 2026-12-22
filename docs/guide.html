@@ -678,7 +678,7 @@
 <ul>
   <li><code>scripts/demo.ts</code> 依序做：檢查 port、開內建的 PostgreSQL（port 54329，資料在 <code>.data/</code>）、建資料表（新的欄位會自己補上）、放初始資料、開後端，最後印網址、開瀏覽器。用「複製新檔案到 app 資料夾」更新的人，開機時會自己重新產生 Prisma 的程式。</li>
   <li>手機版多做幾件事：下載固定版本的 cloudflared、開臨時通道（走 HTTP/2，不走比較容易被擋的 QUIC）、確認真的連得到，才把網址跟 QR code 印出來。</li>
-  <li>雲端主機：現在放在 Render（後端，免費方案、新加坡）加 Neon（資料庫，免費的 PostgreSQL，Render 免費的資料庫 30 天就會被刪掉）。設定寫在專案的 <code>render.yaml</code>，步驟在 README 的「放到雲端主機」。程式放在 GitHub 的私人 repo，一更新 Render 就會自己重新部署。</li>
+  <li>雲端主機：現在放在 Render（後端，免費方案、新加坡）加 Neon（資料庫，免費的 PostgreSQL，Render 免費的資料庫 30 天就會被刪掉）。設定寫在專案的 <code>render.yaml</code>，步驟在 README 的「放到雲端主機」。程式放在 GitHub（<code>https://github.com/chiangshana/ntu-splatoon</code>，公開的，誰都能看、能下載安裝檔），一更新 Render 就會自己重新部署。</li>
   <li>換別家主機的話：建置用 <code>npm ci --include=dev &amp;&amp; npm run build</code>，開機用 <code>npm run start:cloud</code>，健康檢查看 <code>/health</code>。環境變數要設 <code>DATABASE_URL</code>、<code>JWT_SECRET</code>、<code>ADMIN_KEY</code>、<code>NODE_ENV=production</code>。</li>
   <li>雲端主機只能開 1 台：一局的計時、即時連線、擋亂試密碼、隊伍標記都記在那一台的記憶體裡，開兩台的話大家會看到不一樣的東西。3D 版（<code>public/play/</code>）跟後端一起上去，就不用處理跨網域。</li>
 </ul>
@@ -838,10 +838,11 @@
 
 <!-- ================= 十 ================= -->
 <h1>十、每次更新做了什麼</h1>
-<p>從 11/04 寫第一版 README 到 12/22，一共更新了 29 次，細節都記在專案裡的 <code>CHANGELOG.md</code>。</p>
+<p>從 11/04 寫第一版 README 到 12/23，一共更新了 30 次，細節都記在專案裡的 <code>CHANGELOG.md</code>。</p>
 <table class="tight">
   <thead><tr><th>日期</th><th>做了什麼</th><th>重點</th></tr></thead>
   <tbody>
+    <tr><td class="nowrap">12/23</td><td>GitHub 改成公開</td><td>誰都能看程式、下載安裝檔；公開前又查一次，沒有密碼跟個人資料</td></tr>
     <tr><td class="nowrap">12/22</td><td>全部放上 GitHub</td><td>規格書、預演簡報、3D 頁的瀏覽器測試放進 repo；舊格子版放 <code>old-2d-grid</code> 分支；安裝檔、zip、PDF 放 Releases。密碼一個都沒放</td></tr>
     <tr><td class="nowrap">12/20</td><td>3D 版加上射程圈、拋物線、建築透視、朝前模式</td><td>組員說之前有設定的四個功能；順便修好好幾個人的頭像疊在一起排的問題</td></tr>
     <tr><td class="nowrap">12/20</td><td>3D 版加上建築名稱、只看得到校園、大魔王先關掉</td><td>照組員的四點改：館名、校外蓋掉、預設沒有大魔王、走路留下一路漆（站著不疊）</td></tr>

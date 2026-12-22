@@ -553,7 +553,7 @@ npm run demo:online
 
 ## GitHub 上有什麼
 
-程式放在 GitHub 的私人 repo `chiangshana/ntu-splatoon`，只有被邀請的人看得到（要讓組員看：repo 的 Settings → Collaborators → Add people）。
+程式放在 GitHub：https://github.com/chiangshana/ntu-splatoon 。12/23 起是公開的，誰都看得到、可以下載，不用登入；能直接改的只有被加進去的人（repo 的 Settings → Collaborators → Add people）。
 
 | 在哪 | 放了什麼 |
 | --- | --- |
@@ -762,7 +762,7 @@ service 遇到不合規則的請求（墨水不夠、技能在冷卻……）就
 - 遊戲：https://ntu-splatoon.onrender.com
 - 大螢幕：https://ntu-splatoon.onrender.com/screen.html
 - 主持人：`https://ntu-splatoon.onrender.com/?admin=主持人密碼`（密碼是在 Render 填的 `ADMIN_KEY`，不要傳出去；要改的話到 Render 那個服務的「Environment」改，改完它會自己重開）
-- 程式放在 GitHub 的私人 repo（`chiangshana/ntu-splatoon`），push 上去 Render 就會自己重新部署
+- 程式放在 GitHub（https://github.com/chiangshana/ntu-splatoon ，公開），push 上去 Render 就會自己重新部署
 
 ### 免費的做法：Render + Neon
 
@@ -772,7 +772,7 @@ service 遇到不合規則的請求（墨水不夠、技能在冷卻……）就
 
 設定已經寫在專案裡的 `render.yaml` 了，照下面做就好：
 
-1. **程式放上 GitHub**：整個資料夾放到 GitHub 的私人 repo（`.gitignore` 已經把 `node_modules`、`.data`、`.env`、`release`、`build` 這些排除了，不會傳上去）
+1. **程式放上 GitHub**：整個資料夾放到 GitHub 的 repo（私人、公開都可以；`.gitignore` 已經把 `node_modules`、`.data`、`.env`、`release`、`build` 這些排除了，不會傳上去）
 2. **開資料庫**：到 [neon.com](https://neon.com) 用 GitHub 登入 → 開一個新的 project，地區選 **Singapore**（離台灣最近）→ 按「Connect」，把「Connection pooling」**關掉**，複製那串 `postgresql://…` 開頭的網址
 3. **開後端**：到 [render.com](https://render.com) 用 GitHub 登入 → 右上角「New」→「Blueprint」→ 選這個 repo → 它會照 `render.yaml` 列出要填的東西：
    - `DATABASE_URL`：貼上第 2 步複製的網址
