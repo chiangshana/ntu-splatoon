@@ -2,6 +2,28 @@
 
 後端每次改了什麼都記在這裡，最新的在最上面。
 
+## 2026-12-22：全部放上 GitHub
+
+除了密碼，跟這個專案有關的東西都放上 GitHub 的私人 repo `chiangshana/ntu-splatoon` 了：
+
+| 放了什麼 | 放在哪 |
+| --- | --- |
+| 3D 版的程式（本來就在） | `main` 分支 |
+| 規格書 v1.1、12/9 預演簡報、12/1 的舊更新說明 | `docs/資料/`（裡面有 README 說每份是什麼） |
+| 3D 頁的瀏覽器測試（之前只在我電腦的暫存資料夾，差點不見） | `test/ui/`，怎麼跑寫在 `test/ui/README.md` |
+| 原本的 `NTU Splatoon` 資料夾（12/02 的格子版） | `old-2d-grid` 分支 |
+| 12/20 做的安裝檔、Mac 用的 zip、說明 PDF；舊格子版的安裝檔跟 zip | Releases |
+
+故意沒放的：`.data/`（demo 的資料庫、本機主持人密碼、簽登入的密鑰）、`.env`、正式網址的資料庫網址跟主持人密碼（只在 Render 的 Environment 裡）、`node_modules/`、`build/`。放之前把整個 repo 跟以前所有的 commit 都搜過一遍，沒有任何真的密碼，只有本機用的預設值（`postgres`、`dev-admin`）。
+
+順便改的：
+
+- 瀏覽器測試改成自己找電腦上的 Chrome（`channel: "chrome"`），不是寫死 Mac 的路徑，Windows 也能跑
+- `npm run share` 打 zip 的時候不包 `test/ui` 的套件跟截圖
+- README 多一節「GitHub 上有什麼」
+
+測試：在另外裝的一份乾淨的 demo 上，`play3d.cjs` 40 項、`features4.cjs` 20 項全過，`check2d.cjs` 跟拍說明書截圖的 4 支也都跑得動。
+
 ## 2026-12-20（深夜）：3D 版加上射程圈、拋物線、建築透視、朝前模式
 
 組員說之前有設定的四個功能，3D 版補上（規格書第 9 節 Phase 2 寫的「角色腳下 45 m 發光射程圈、Pokémon GO 風格自動跟隨與面向旋轉」也在裡面）：

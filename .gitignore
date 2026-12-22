@@ -8,3 +8,5 @@ release/
 .DS_Store
 # npm run build:win 做安裝檔的時候用的暫存資料夾
 build/
+# test/ui 跑測試拍的截圖
+test/ui/shots/

@@ -13,7 +13,7 @@ const ROOT = join(__dirname, "..");
 const FOLDER = basename(ROOT);
 const OUTPUT = join(ROOT, "release", "ntu-splatoon-demo.zip");
 // 不要打包的東西
-const EXCLUDE = ["node_modules/*", ".data/*", "dist/*", "build/*", "release/*", ".env", ".git/*", "*.DS_Store"];
+const EXCLUDE = ["node_modules/*", ".data/*", "dist/*", "build/*", "release/*", ".env", ".git/*", "*.DS_Store", "test/ui/node_modules/*", "test/ui/shots/*"];
 
 mkdirSync(dirname(OUTPUT), { recursive: true });
 rmSync(OUTPUT, { force: true });

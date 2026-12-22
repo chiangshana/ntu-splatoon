@@ -1,6 +1,6 @@
 # NTU Splatoon 後端
 
-> 這個資料夾（`NTU Splatoon 3D`）是照組內的「3D 漆彈大作戰規格書 v1.1」改的版本，原本的 `NTU Splatoon` 資料夾完全沒動。
+> 這個資料夾（`NTU Splatoon 3D`）是照組內的「3D 漆彈大作戰規格書 v1.1」改的版本，原本的 `NTU Splatoon` 資料夾完全沒動（它 12/02 的樣子放在 GitHub 的 `old-2d-grid` 分支）。
 > 3D 畫布的後端在下面「3D 畫布」那一節，3D 的遊戲畫面在 `public/play/`（打開網址就是它，見下面「3D 頁面」）。確定沒問題之後，再把這個資料夾的檔案合併回去。
 
 簡單說，就是把校園切成一格一格的地圖，大家實際走到某一格，那格就會變成你們隊的顏色。一局 15 分鐘，時間到看哪隊格子多，然後地圖清空、開下一局。
@@ -551,6 +551,25 @@ npm run demo:online
 
 然後放一顆「加到主畫面」的按鈕，用 `window.pwa`（說明寫在 `public/pwa.js` 最上面）。2D demo 頁的 `setupInstall`（`public/demo.js`）可以直接照抄。3D 版是全螢幕的話，`theme-color` 可以改成跟你們畫面最上面一樣的顏色。
 
+## GitHub 上有什麼
+
+程式放在 GitHub 的私人 repo `chiangshana/ntu-splatoon`，只有被邀請的人看得到（要讓組員看：repo 的 Settings → Collaborators → Add people）。
+
+| 在哪 | 放了什麼 |
+| --- | --- |
+| `main` 分支 | 這個資料夾（3D 版，現在在用的）。push 上去 Render 就會自己重新部署正式網址 |
+| `old-2d-grid` 分支 | 原本的 `NTU Splatoon` 資料夾 12/02 的樣子（格子版），只是留存 |
+| Releases | 做好的安裝檔（`NTU-Splatoon-Setup.exe`）、Mac 用的 zip、說明 PDF；舊格子版的安裝檔跟 zip 也在 |
+
+**故意沒放上去的**（都在 `.gitignore` 裡，或根本不在這台電腦上）：
+
+- `.data/`：demo 的資料庫、本機的主持人密碼、簽登入通行證用的密鑰
+- `.env`：自己開發時的設定
+- 正式網址的資料庫網址（Neon）跟主持人密碼：只存在 Render 那個服務的「Environment」裡
+- `node_modules/`、`build/`、`release/`：都可以重新產生（安裝檔跟 zip 改放在 Releases）
+
+repo 裡沒有任何真的密碼，只有範例設定裡本機用的 `postgres`、`dev-admin` 這種預設值。
+
 ## 分享給同學
 
 用 Windows 的同學直接給 `release/NTU-Splatoon-Setup.exe` 就好（要先跑 `npm run build:win` 做出來，見下面「做 Windows 安裝檔」）。用 Mac 的同學給 zip：
@@ -598,7 +617,8 @@ npm run build:win        # 做出 release/NTU-Splatoon-Setup.exe
 ├── NTU-Splatoon-guide.pdf     # 進度與功能說明（npm run guide 從 docs/guide.html 印出來的）
 ├── docs/
 │   ├── guide.html             # 進度與功能說明的原稿，用瀏覽器打開就能看
-│   └── img/                   # 說明裡的截圖
+│   ├── img/                   # 說明裡的截圖
+│   └── 資料/                  # 規格書 v1.1、預演簡報這些組裡傳的文件（裡面有 README）
 ├── public/                    # 網頁
 │   ├── play/                  # 3D 版（打開網址就是這頁，MapLibre）
 │   │   ├── index.html         # 畫面的骨架
@@ -714,6 +734,7 @@ npm run build:win        # 做出 release/NTU-Splatoon-Setup.exe
 │       └── manifest.ts        # 加到手機主畫面的說明書：名字、圖示、從主畫面打開哪一頁
 │
 ├── test/                      # 單元測試
+│   └── ui/                    # 3D 頁的瀏覽器測試（用 Chrome 模擬手機去點，見 test/ui/README.md）
 ├── .env.example               # 自己開發時的設定範例
 ├── package.json               # 用到哪些套件、npm run 有哪些指令
 ├── tsconfig.json
@@ -1164,3 +1185,5 @@ smoke 需要全新的資料，所以跑 `test:e2e` 之前要先準備一個乾�
 - 用自己的資料庫：`npm run db:reset`（會清空資料庫），再 `npm run dev`
 
 然後另開一個終端機跑 `npm run test:e2e`。後端不是開在 3000 的話：`BASE=http://localhost:xxxx npm run test:e2e`。smoke 會自己去找主持人密碼（`ADMIN_KEY` 環境變數、`.env`、demo 的 `.data/admin-key`，都沒有就試 `dev-admin`）。`stress.ts` 不用清資料庫，可以一直重跑。
+
+- **3D 頁的瀏覽器測試**（`test/ui/`）：用電腦上的 Chrome 假裝是手機，真的去點 3D 頁。`play3d.cjs` 從進場玩到一局結束（40 項），`features4.cjs` 測射程圈、拋物線、建築透視、朝前（20 項）。要先在 `test/ui` 裡 `npm install` 一次，怎麼跑寫在 [test/ui/README.md](test/ui/README.md)。一樣要在乾淨的 demo 上跑，不要拿去測正式網址。

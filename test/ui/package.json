@@ -1,0 +1,8 @@
+{
+  "name": "ntu-splatoon-ui-test",
+  "private": true,
+  "description": "3D 頁的瀏覽器測試：用電腦上的 Chrome 模擬手機去點",
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

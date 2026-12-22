@@ -833,14 +833,16 @@
   <li>端到端測試要全新的資料，先開 <code>npm run demo -- --reset --no-open</code>（會清掉 demo 的資料）。</li>
   <li>另開一個終端機跑 <code>npm run test:e2e</code>。後端不在 3000 的話前面加 <code>BASE=http://localhost:xxxx</code>。</li>
   <li>smoke 裡有一段會等 10 秒看墨水有沒有回，所以不會馬上跑完；stress 可以一直重跑，不用清資料。</li>
+  <li>3D 頁的瀏覽器測試在 <code>test/ui/</code>：先在那裡 <code>npm install</code> 一次，再帶主持人密碼跑 <code>node play3d.cjs</code>、<code>node features4.cjs</code>，詳細看 <code>test/ui/README.md</code>。</li>
 </ol>
 
 <!-- ================= 十 ================= -->
 <h1>十、每次更新做了什麼</h1>
-<p>從 11/04 寫第一版 README 到 12/20，一共更新了 28 次，細節都記在專案裡的 <code>CHANGELOG.md</code>。</p>
-<table>
+<p>從 11/04 寫第一版 README 到 12/22，一共更新了 29 次，細節都記在專案裡的 <code>CHANGELOG.md</code>。</p>
+<table class="tight">
   <thead><tr><th>日期</th><th>做了什麼</th><th>重點</th></tr></thead>
   <tbody>
+    <tr><td class="nowrap">12/22</td><td>全部放上 GitHub</td><td>規格書、預演簡報、3D 頁的瀏覽器測試放進 repo；舊格子版放 <code>old-2d-grid</code> 分支；安裝檔、zip、PDF 放 Releases。密碼一個都沒放</td></tr>
     <tr><td class="nowrap">12/20</td><td>3D 版加上射程圈、拋物線、建築透視、朝前模式</td><td>組員說之前有設定的四個功能；順便修好好幾個人的頭像疊在一起排的問題</td></tr>
     <tr><td class="nowrap">12/20</td><td>3D 版加上建築名稱、只看得到校園、大魔王先關掉</td><td>照組員的四點改：館名、校外蓋掉、預設沒有大魔王、走路留下一路漆（站著不疊）</td></tr>
     <tr><td class="nowrap">12/20</td><td>打開網址就是 3D 版了</td><td>白色立體建築，點了從 1 樓往上塗；大魔王、任務、主持人都有；2D 版移到 <code>/index.html</code></td></tr>
