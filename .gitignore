@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+# npm run demo 的資料庫跟密鑰
+.data/
+# npm run share 打包出來的 zip
+release/
+.DS_Store
+# npm run build:win 做安裝檔的時候用的暫存資料夾
+build/

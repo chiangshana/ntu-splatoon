@@ -1,0 +1,236 @@
+// 資料庫裡有哪些表、每張表有哪些欄位，都寫在這個檔案
+// 可以把一個 model 想成 Excel 的一張工作表，每一行（field）就是一欄
+//
+// 改完這個檔案要跑 npm run db:migrate，Prisma 會幫你產生一個 migration
+// （放在 prisma/migrations/ 裡的 SQL，就是「資料庫要怎麼從舊的樣子改成新的樣子」），記得一起交上去
+//
+// 看不懂型別的話：String 文字、Int 整數、Float 小數、Boolean 是或否、DateTime 時間、Json 一包資料
+// 後面有 ? 的代表可以是空的（null）
+// @id 是這張表的編號欄，@relation 是「這欄對到另一張表的哪一筆」
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 地標有四種：高塔、建築、補給點、神廟
+enum LandmarkType {
+  TOWER
+  BUILDING
+  SUPPLY
+  SHRINE
+}
+
+// 補給點有三種：便利商店、餐廳、飲水機
+enum SupplyKind {
+  CONVENIENCE_STORE
+  RESTAURANT
+  WATER_FOUNTAIN
+}
+
+// 交易的狀態：等對方回覆、成交、被拒絕、取消了
+enum TradeStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+// ---- 下面這幾張是 seed（npm run db:seed）會先建好的 ----
+
+/// 校園的一格。位置是 seed 建的，誰佔領是遊戲開始之後才寫進來
+model GridCell {
+  id          String    @id // 長得像 r13c20，就是第 13 列、第 20 欄
+  row         Int
+  col         Int
+  centerLat   Float // 這格中心點的緯度
+  centerLng   Float // 這格中心點的經度
+  name        String? // 有建築的格子會寫建築名字，例如「法學院」
+  ownerTeamId String? // 現在是哪一隊的，沒人塗過就是空的
+  claimedById String? // 最後是誰塗的
+  claimedAt   DateTime? // 最後被塗的時間，拿來算冷卻
+  shieldUntil DateTime? // 護盾到什麼時候
+
+  ownerTeam Team?          @relation(fields: [ownerTeamId], references: [id])
+  claimedBy Player?        @relation(fields: [claimedById], references: [id])
+  landmarks Landmark[]
+  claims    ClaimEvent[]
+  revealed  RevealedCell[]
+
+  @@unique([row, col])
+}
+
+/// 道具的資料，內容是從 src/domain/catalog.ts 抄過來的，要改道具去改那個檔案
+model ItemDefinition {
+  code        String  @id // 道具代號，例如 SHIELD
+  name        String
+  description String
+  effect      Json // 用下去的效果，格式看 catalog.ts
+  tradable    Boolean @default(true) // 能不能拿去交易
+
+  inventory InventoryItem[]
+  shrines   Landmark[]
+}
+
+/// 地標，內容從 prisma/landmarks.ts 來
+model Landmark {
+  id             String       @id @default(cuid())
+  name           String
+  type           LandmarkType
+  lat            Float
+  lng            Float
+  cellId         String // 在哪一格
+  hidden         Boolean      @default(false) // 神廟是藏起來的，找到之前地圖上看不到
+  revealRadius   Float? // 高塔才有：佔到之後周圍幾公尺看得到
+  supplyKind     SupplyKind? // 補給點才有：是哪一種
+  radiusMeters   Float? // 神廟才有：走到多近才算找到
+  rewardItemCode String? // 神廟才有：找到送什麼道具
+
+  cell       GridCell        @relation(fields: [cellId], references: [id])
+  rewardItem ItemDefinition? @relation(fields: [rewardItemCode], references: [code])
+  visits     LandmarkVisit[]
+
+  @@index([cellId])
+}
+
+/// 隊伍，從 config.ts 的 teams 抄過來
+model Team {
+  id    String @id // 例如 "red"
+  name  String // 例如「紅隊」
+  color String // 地圖上的顏色
+
+  players  Player[]
+  cells    GridCell[]
+  claims   ClaimEvent[]
+  revealed RevealedCell[]
+}
+
+// ---- 下面這些是遊戲開始之後才會慢慢長出來的 ----
+
+/// 一個玩家
+model Player {
+  id            String    @id @default(cuid())
+  nickname      String    @unique // 暱稱不能重複
+  passwordHash  String // 不是存密碼本人，是打亂過的版本，見 src/lib/password.ts
+  teamId        String
+  ink           Int // 剩多少墨水
+  inkUpdatedAt  DateTime  @default(now()) // 墨水從這個時間開始算自己回復
+  lastLat       Float? // 最後一次的位置
+  lastLng       Float?
+  lastLocatedAt DateTime? // 最後一次「有採用」的位置是什麼時候
+  lastSeenAt    DateTime? // 最後一次有送位置過來（不管有沒有採用）
+  createdAt     DateTime  @default(now())
+
+  team           Team            @relation(fields: [teamId], references: [id])
+  inventory      InventoryItem[]
+  claims         ClaimEvent[]
+  claimedCells   GridCell[]
+  visits         LandmarkVisit[]
+  casts          AbilityCast[]
+  tradesSent     Trade[]         @relation("TradeFrom")
+  tradesReceived Trade[]         @relation("TradeTo")
+}
+
+/// 背包：某個玩家的某種道具有幾個
+model InventoryItem {
+  playerId String
+  itemCode String
+  quantity Int
+
+  player Player         @relation(fields: [playerId], references: [id])
+  item   ItemDefinition @relation(fields: [itemCode], references: [code])
+
+  @@id([playerId, itemCode])
+}
+
+/// 每次塗到一格就記一筆，排行榜會用到，之後也可以拿來做回放
+model ClaimEvent {
+  id        String   @id @default(cuid())
+  cellId    String
+  playerId  String
+  teamId    String
+  castId    String? // 用技能塗的才有，走路塗的是空的
+  createdAt DateTime @default(now())
+
+  cell   GridCell     @relation(fields: [cellId], references: [id])
+  player Player       @relation(fields: [playerId], references: [id])
+  team   Team         @relation(fields: [teamId], references: [id])
+  cast   AbilityCast? @relation(fields: [castId], references: [id])
+
+  @@index([cellId])
+  @@index([teamId, createdAt])
+}
+
+/// 戰爭迷霧：每一隊已經看得到哪些格子，一隊一格一筆
+model RevealedCell {
+  teamId     String
+  cellId     String
+  revealedAt DateTime @default(now())
+
+  team Team     @relation(fields: [teamId], references: [id])
+  cell GridCell @relation(fields: [cellId], references: [id])
+
+  @@id([teamId, cellId])
+  @@index([cellId])
+}
+
+/// 誰去過哪個地標。補給點拿來算冷卻，神廟拿來擋「同一個人領第二次」
+model LandmarkVisit {
+  playerId     String
+  landmarkId   String
+  firstVisitAt DateTime @default(now())
+  lastUseAt    DateTime @default(now())
+
+  player   Player   @relation(fields: [playerId], references: [id])
+  landmark Landmark @relation(fields: [landmarkId], references: [id])
+
+  @@id([playerId, landmarkId])
+}
+
+/// 玩家之間的交易
+model Trade {
+  id        String      @id @default(cuid())
+  fromId    String // 發起的人
+  toId      String // 被邀請的人
+  offer     Json // 長這樣：{ give: [{ code, quantity }], want: [{ code, quantity }] }
+  status    TradeStatus @default(PENDING)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  from Player @relation("TradeFrom", fields: [fromId], references: [id])
+  to   Player @relation("TradeTo", fields: [toId], references: [id])
+
+  @@index([fromId, status])
+  @@index([toId, status])
+}
+
+/// 每次放技能記一筆，拿來算冷卻，之後也可以拿來做回放
+model AbilityCast {
+  id        String   @id @default(cuid())
+  playerId  String
+  abilityId String // 跟前端那個 repo 的 ELEMENTS 一樣，例如 "ice"
+  originX   Float // 從哪裡放的（公尺座標，見 src/domain/geo.ts）
+  originZ   Float
+  dirX      Float // 往哪個方向
+  dirZ      Float
+  distance  Float // 放多遠
+  createdAt DateTime @default(now())
+
+  player Player       @relation(fields: [playerId], references: [id])
+  claims ClaimEvent[]
+
+  @@index([playerId, abilityId, createdAt])
+}
+
+/// 一局。時間到（或主持人按結束）就結算，然後整張地圖清空、開下一局
+model Round {
+  id        Int       @id @default(autoincrement()) // 第幾局
+  startedAt DateTime  @default(now())
+  endsAt    DateTime? // 預定什麼時候結束；空的代表不限時間，要主持人手動結束
+  endedAt   DateTime? // 真的結束的時間；還在玩的那局是空的
+  result    Json? // 結算結果：每隊幾格、誰贏、MVP，格式看 src/domain/round.ts
+}

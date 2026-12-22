@@ -1,0 +1,549 @@
+/*
+ * demo 頁面的外觀（顏色、排版）
+ * 只是拿來 demo 的，正式的前端會另外做，這裡不用太講究
+ * 想換顏色的話改下面 :root 那幾個就好
+ */
+:root {
+  --bg: #f8fafc;
+  --panel: #ffffff;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --accent: #2563eb;
+  --good: #dcfce7;
+  --warn: #fef3c7;
+  --bad: #fee2e2;
+  --error: #b91c1c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  font-size: 18px;
+}
+
+.me {
+  padding: 2px 10px;
+  border: 2px solid var(--team, var(--border));
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.me:empty {
+  display: none;
+}
+
+.ink {
+  position: relative;
+  width: 180px;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e5e7eb;
+}
+
+.ink[hidden] {
+  display: none;
+}
+
+#ink-fill {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #22d3ee, #6366f1);
+  transition: width 0.2s;
+}
+
+#ink-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--team);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.total {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 上面那條的「第幾局・剩幾分鐘」，最後一分鐘會變紅 */
+.round {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.round:empty {
+  display: none;
+}
+
+.round.ending {
+  background: var(--bad);
+  color: var(--error);
+}
+
+.ghost,
+.item button,
+.popup button {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+}
+
+#map {
+  height: 100%;
+  min-height: 0;
+}
+
+#map.aiming {
+  cursor: crosshair;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 16px;
+  overflow-y: auto;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.hint {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #eff6ff;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.abilities {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ability {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ability .key {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ability .name {
+  font-weight: 600;
+}
+
+.ability .meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* 冷卻的時候，「幾墨水・冷卻幾秒」那行換成倒數 */
+.ability .cd {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  color: var(--error);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ability.cooling .meta {
+  visibility: hidden;
+}
+
+.ability.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgb(37 99 235 / 25%);
+}
+
+.ability.cooling {
+  opacity: 0.55;
+}
+
+.items {
+  display: grid;
+  gap: 6px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.log {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.log li {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #f3f4f6;
+}
+
+.log .good {
+  background: var(--good);
+}
+
+.log .warn {
+  background: var(--warn);
+}
+
+.log .error {
+  background: var(--bad);
+}
+
+.gps {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.gps.on {
+  border-color: var(--accent);
+  background: #eff6ff;
+  font-weight: 600;
+}
+
+/* 主持人才看得到的「結束這一局」 */
+.end-round {
+  padding: 8px 10px;
+  border: 1px dashed var(--error);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--error);
+  cursor: pointer;
+}
+
+.gps[hidden],
+.end-round[hidden],
+section[hidden] {
+  display: none;
+}
+
+.last-round {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.last-round:empty {
+  display: none;
+}
+
+.leaderboard,
+.trades {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.leaderboard li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--team);
+}
+
+.leaderboard .cells {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.trade-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.trade-form input,
+.trade-form select {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.trade-form input,
+.trade-form button {
+  grid-column: 1 / -1;
+}
+
+.trade-form label {
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.trade-form button,
+.trades button {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.trades li {
+  display: grid;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #f3f4f6;
+}
+
+.trades .actions {
+  display: flex;
+  gap: 6px;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(17 24 39 / 45%);
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.card {
+  display: grid;
+  gap: 12px;
+  width: min(380px, 100%);
+  padding: 20px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 25%);
+}
+
+.card h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.card label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.card input,
+.card select {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.card button[type="submit"] {
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.card .error {
+  min-height: 1.2em;
+  color: var(--error);
+}
+
+/* 一局結束的時候跳出來的結算卡 */
+.result-teams {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result-teams li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--team);
+  color: #fff;
+  font-weight: 600;
+}
+
+.result-mvp {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.card .close {
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.landmark {
+  font-size: 22px;
+  line-height: 28px;
+  text-align: center;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 50%));
+}
+
+.popup {
+  display: grid;
+  gap: 6px;
+  min-width: 170px;
+}
+
+.popup p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.popup .actions {
+  display: flex;
+  gap: 6px;
+}
+
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: 60vh auto;
+  }
+
+  .panel {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  .score {
+    margin-left: 0;
+  }
+}

@@ -1,0 +1,16 @@
+# 用 Docker 開一個本機的 PostgreSQL（資料庫），自己開發的時候用：docker compose up -d
+# 只是要玩 demo 的話用不到這個，npm run demo 有內建的資料庫
+# 帳號密碼跟 .env.example 的 DATABASE_URL 對得起來，資料存在 pgdata 裡，關掉也不會不見
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ntu_splatoon
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

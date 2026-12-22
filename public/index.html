@@ -1,0 +1,93 @@
+<!doctype html>
+<!--
+  demo 頁面的骨架：上面一條（名字、墨水、這一局、記分板）、左邊地圖、右邊面板
+  畫面上的東西都是 demo.js 填進去的，這裡只是先挖好位置（看 id 就知道是哪一塊）
+-->
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NTU Splatoon demo</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/demo.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <strong class="title">NTU Splatoon</strong>
+      <span id="me" class="me"></span>
+      <div id="ink" class="ink" hidden>
+        <div id="ink-fill"></div>
+        <span id="ink-text"></span>
+      </div>
+      <span id="round" class="round" title="這一局還剩多久，時間到就結算、地圖清空重來"></span>
+      <div id="score" class="score"></div>
+      <button id="logout" class="ghost" type="button" hidden>登出</button>
+    </header>
+
+    <main class="layout">
+      <div id="map"></div>
+      <aside class="panel">
+        <p id="hint" class="hint">地圖載入中…</p>
+        <button id="gps" class="gps" type="button" hidden>📍 用 GPS 定位</button>
+        <button id="end-round" class="end-round" type="button" hidden>⏭ 現在結束這一局（主持人）</button>
+        <section>
+          <h2>技能</h2>
+          <div id="abilities" class="abilities"></div>
+        </section>
+        <section>
+          <h2>道具</h2>
+          <div id="items" class="items"></div>
+        </section>
+        <section>
+          <h2>動態</h2>
+          <ol id="log" class="log"></ol>
+        </section>
+        <section>
+          <h2>排行榜</h2>
+          <ol id="leaderboard" class="leaderboard"></ol>
+          <p id="last-round" class="last-round"></p>
+        </section>
+        <section id="trade-section" hidden>
+          <h2>交易</h2>
+          <form id="trade-form" class="trade-form">
+            <input name="to" placeholder="對方的暱稱" required maxlength="20" />
+            <label>我給<select name="give" id="trade-give"></select></label>
+            <label>我想要<select name="want" id="trade-want"></select></label>
+            <button type="submit">送出</button>
+          </form>
+          <ol id="trades" class="trades"></ol>
+        </section>
+      </aside>
+    </main>
+
+    <div id="login" class="overlay" hidden>
+      <form id="login-form" class="card">
+        <h1>NTU Splatoon</h1>
+        <p>第一次登入會直接幫你註冊。想自己跟自己對打的話，開兩個分頁、選不同隊登入就好。</p>
+        <label>暱稱<input name="nickname" required maxlength="20" autocomplete="username" /></label>
+        <label>密碼（至少 4 個字）<input name="password" type="password" required minlength="4" autocomplete="current-password" /></label>
+        <label>隊伍（第一次登入才需要）<select name="teamId" id="team-select"></select></label>
+        <button type="submit">進入遊戲</button>
+        <p id="login-error" class="error"></p>
+      </form>
+    </div>
+
+    <!-- 一局結束的時候跳出來的結算 -->
+    <div id="round-end" class="overlay" hidden>
+      <div class="card">
+        <h1 id="round-end-title"></h1>
+        <p id="round-end-winner"></p>
+        <ol id="round-end-teams" class="result-teams"></ol>
+        <p>這局 MVP（結束的時候手上格子最多的人）</p>
+        <ol id="round-end-mvp" class="result-mvp"></ol>
+        <p>地圖已經清空，迷霧回來了、神廟重新藏好，大家的墨水補滿、道具清空。</p>
+        <button id="round-end-close" class="close" type="button">開始下一局</button>
+      </div>
+    </div>
+
+    <script src="/vendor/leaflet/leaflet.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/demo.js"></script>
+  </body>
+</html>
